@@ -45,7 +45,7 @@ export default function HomePage() {
           <a href="#products">المنتجات</a>
           <a href="#how">كيف تعمل المنصة؟</a>
         </nav>
-        <a className="header-action" href="#request">اطلب قطعة</a>
+        <a className="header-action" href="/auth">دخول / حساب جديد</a>
       </header>
 
       <section className="hero">
