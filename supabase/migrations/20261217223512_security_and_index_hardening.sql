@@ -87,3 +87,7 @@ grant insert (
   vehicle_make, vehicle_model, vehicle_year, vehicle_engine,
   phone_manufacturer, phone_model, city
 ) on public.sourcing_requests to authenticated;
+
+
+-- Do not expose internal user identifiers in the public seller directory.
+revoke select (owner_user_id) on public.seller_profiles from anon, authenticated;
