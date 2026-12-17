@@ -92,7 +92,7 @@ export default function HomePage() {
       <section className="trust-strip" aria-label="مميزات المنصة">
         <div><span>01</span><strong>بحث متخصص</strong><small>بالاسم ورقم القطعة</small></div>
         <div><span>02</span><strong>طلب توفير</strong><small>للقطع غير المتاحة</small></div>
-        <div><span>03</span><strong>بائعون معتمدون</strong><small>بعد التحقق والمراجعة</small></div>
+        <div><span>03</span><strong>مراجعة البائعين</strong><small>قبل تفعيل حسابات البيع</small></div>
       </section>
 
       <section className="section-block" id="categories">
@@ -133,7 +133,7 @@ export default function HomePage() {
 
       <section className="request-banner" id="request">
         <div><span className="section-kicker">لم تجد القطعة؟</span><h2>خلّ البحث علينا.</h2><p>أرسل طلب توفير وسنعمل على توجيهه إلى البائعين المناسبين.</p></div>
-        <a href="mailto:hello@qetaa.example?subject=طلب%20توفير%20قطعة">طلب توفير قطعة <span>←</span></a>
+        <span className="coming-soon">نموذج طلب التوفير قيد التجهيز</span>
       </section>
 
       <section className="how-section" id="how">
