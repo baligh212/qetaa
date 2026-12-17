@@ -14,7 +14,7 @@ export async function submitSourcingRequest(formData: FormData) {
   const description = clean(formData.get("description"), 1200) || null;
   const city = clean(formData.get("city"), 100) || "Aden";
   const contactName = clean(formData.get("contact_name"), 100) || null;
-  const phone = clean(formData.get("phone_e164"), 24).replace(/[\\s()-]/g, "");
+  const phone = clean(formData.get("phone_e164"), 24).replace(/[\s()-]/g, "");
   const email = clean(formData.get("contact_email"), 254) || null;
   const vehicleMake = clean(formData.get("vehicle_make"), 80) || null;
   const vehicleModel = clean(formData.get("vehicle_model"), 80) || null;
@@ -22,7 +22,7 @@ export async function submitSourcingRequest(formData: FormData) {
   const phoneManufacturer = clean(formData.get("phone_manufacturer"), 80) || null;
   const phoneModel = clean(formData.get("phone_model"), 100) || null;
 
-  if (!["automotive", "phones"].includes(scope) || partName.length < 2 || !/^\\+?[0-9]{7,18}$/.test(phone)) {
+  if (!["automotive", "phones"].includes(scope) || partName.length < 2 || !/^\+?[0-9]{7,18}$/.test(phone)) {
     redirect("/account?request=invalid#request-form");
   }
   const vehicleYear = vehicleYearRaw ? Number(vehicleYearRaw) : null;
