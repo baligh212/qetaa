@@ -2,14 +2,13 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/src/lib/supabase/client";
 
 type Mode = "login" | "signup";
 
 export default function AuthPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,9 +47,7 @@ export default function AuthPage() {
           password,
         });
         if (authError) throw authError;
-        const next = searchParams.get("next");
-        const destination = next?.startsWith("/") && !next.startsWith("//") ? next : "/account";
-        router.replace(destination);
+        router.replace("/account");
         router.refresh();
       }
     } catch (cause) {
