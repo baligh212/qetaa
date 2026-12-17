@@ -4,6 +4,7 @@ import { createClient } from "@/src/lib/supabase/server";
 import { signOut } from "./actions";
 
 export const metadata = { title: "حسابي" };
+export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
   const supabase = await createClient();
