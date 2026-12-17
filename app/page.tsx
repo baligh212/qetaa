@@ -133,7 +133,7 @@ export default function HomePage() {
 
       <section className="request-banner" id="request">
         <div><span className="section-kicker">لم تجد القطعة؟</span><h2>خلّ البحث علينا.</h2><p>أرسل طلب توفير وسنعمل على توجيهه إلى البائعين المناسبين.</p></div>
-        <span className="coming-soon">نموذج طلب التوفير قيد التجهيز</span>
+        <a className="request-cta" href="/auth?next=/account#request-form">أرسل طلب توفير <span>←</span></a>
       </section>
 
       <section className="how-section" id="how">
