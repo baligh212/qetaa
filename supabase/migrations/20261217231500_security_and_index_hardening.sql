@@ -77,7 +77,11 @@ using (
 
 -- Keep request contact data private to the customer. Sellers only see the request specification.
 revoke select, insert on public.sourcing_requests from authenticated;
-grant select on public.sourcing_requests to authenticated;
+grant select (
+  id, category_id, part_name, part_number, description, scope,
+  vehicle_make, vehicle_model, vehicle_year, vehicle_engine,
+  phone_manufacturer, phone_model, city, status, created_at, updated_at
+) on public.sourcing_requests to authenticated;
 grant insert (
   customer_id, category_id, part_name, part_number, description, scope,
   vehicle_make, vehicle_model, vehicle_year, vehicle_engine,
