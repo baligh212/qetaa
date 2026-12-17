@@ -75,7 +75,7 @@ button{cursor:pointer}
 .request-banner h2{font-size:26px;color:var(--navy);margin:6px 0}
 .request-banner p{font-size:13px;color:var(--muted);margin:0}
 .request-banner>a{background:var(--blue);color:white;border-radius:12px;padding:13px 20px;font-size:13px;font-weight:700;white-space:nowrap}
-.request-banner>a span{margin-right:9px}
+.request-banner>a span{margin-right:9px}.coming-soon{display:inline-block;background:#fff;border:1px solid #d5e4f5;color:#64748b;border-radius:12px;padding:13px 20px;font-size:12px;font-weight:600;white-space:nowrap}
 .how-section{text-align:center;margin-top:90px;margin-bottom:90px}
 .steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px;text-align:right}
 .steps-grid>div{background:white;border:1px solid var(--line);border-radius:18px;padding:24px}
