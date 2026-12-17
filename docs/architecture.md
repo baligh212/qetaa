@@ -38,6 +38,12 @@
 - NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 - SUPABASE_SERVICE_ROLE_KEY (server only; do not add to client bundles or commit real values)
 
+## Supabase integration
+- Typed browser and server clients use `@supabase/ssr` and the generated `Database` type.
+- The root `proxy.ts` refreshes cookie-backed sessions with `auth.getClaims()`.
+- The public publishable key is used by the clients; no service-role key is exposed to browser code.
+- Login/signup screens and provider settings are not enabled yet; they require project URL/key configuration and an Auth provider decision.
+
 ## Deployment
 No hosting provider has been selected. Do not create a paid deployment resource until pricing and limits have been reviewed and approved.
 
