@@ -212,6 +212,9 @@ alter table public.sourcing_quotes enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 
+revoke all on all tables in schema public from anon, authenticated;
+grant all on all tables in schema public to service_role;
+
 grant select, insert on public.profiles to authenticated;
 grant update (display_name, phone_e164) on public.profiles to authenticated;
 grant select, insert on public.seller_profiles to authenticated;
@@ -427,6 +430,20 @@ with check (
     where s.id = sourcing_quotes.seller_id
       and s.owner_user_id = (select auth.uid())
       and s.status = 'approved'
+  )
+  and exists (
+    select 1 from public.sourcing_requests r
+    where r.id = sourcing_quotes.request_id
+      and r.status in ('submitted', 'reviewing', 'quoted')
+  )
+  and (
+    sourcing_quotes.product_id is null
+    or exists (
+      select 1 from public.products p
+      where p.id = sourcing_quotes.product_id
+        and p.seller_id = sourcing_quotes.seller_id
+        and p.status = 'active'
+    )
   )
 );
 
