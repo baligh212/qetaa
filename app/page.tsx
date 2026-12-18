@@ -100,7 +100,7 @@ export default function HomePage() {
           <span className="eyebrow"><span className="eyebrow-dot" /> قطع غيار بثقة ووضوح</span>
           <h1>كل قطعة تحتاجها،<br /><span>في مكانها.</span></h1>
           <p className="hero-description">
-            ابحث عن قطع غيار السيارات والهواتف الذكية، أو أرسل طلب توفير للقطعة التي لم تجدها.
+            ابحث عن قطع السيارات والهواتف والمعدات الصناعية والأدوات الهندسية والقطع المستعملة والفائضة، أو أرسل طلب توفير لما تحتاجه.
           </p>
           <div className="search-panel" role="search">
             <span className="search-icon" aria-hidden="true">⌕</span>
@@ -185,7 +185,7 @@ export default function HomePage() {
       <section className="how-section" id="how">
         <span className="section-kicker">خطوات بسيطة</span><h2>كيف تعمل QETAA؟</h2>
         <div className="steps-grid">
-          <div><span>1</span><strong>ابحث</strong><p>اكتب اسم القطعة أو رقمها وحدد نوع المركبة أو الجهاز.</p></div>
+          <div><span>1</span><strong>ابحث</strong><p>اكتب اسم القطعة أو رقمها وحدد القسم والمواصفات المناسبة.</p></div>
           <div><span>2</span><strong>قارن</strong><p>راجع تفاصيل المنتج والتوفر ومعلومات البائع.</p></div>
           <div><span>3</span><strong>اطلب</strong><p>اشترِ القطعة المتاحة أو اطلب توفير ما تحتاجه.</p></div>
         </div>
