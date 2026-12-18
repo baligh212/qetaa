@@ -210,3 +210,11 @@ button{cursor:pointer}
 .admin-private-contact a{text-decoration:underline;direction:ltr;display:inline-block}
 .admin-request-actions{max-width:230px;flex-wrap:wrap;justify-content:flex-start}
 @media(max-width:720px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-category-grid{grid-template-columns:1fr}.admin-request-row{flex-direction:column}.admin-request-actions{max-width:none;width:100%}.admin-category-row{align-items:flex-start}.admin-category-row button{font-size:11px;padding:8px 10px}}
+
+
+/* Sourcing quote presentation */
+.customer-quote-list{display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.customer-quote-list>strong{font-size:13px;color:var(--blue)}
+.customer-quote-item{display:grid;gap:3px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
+.customer-quote-item span{font-size:13px;font-weight:700}
+.customer-quote-item small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
