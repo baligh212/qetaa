@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/src/lib/supabase/client";
 
-type Category = "all" | "cars" | "phones";
+type Category = "all" | "automotive" | "phones" | "equipment" | "engineering" | "surplus";
 
 type CatalogProduct = {
   id: string;
   name: string;
-  category: "cars" | "phones";
+  category: Exclude<Category, "all">;
   type: string;
   detail: string;
   icon: string;
@@ -16,8 +16,11 @@ type CatalogProduct = {
 };
 
 const categories = [
-  { id: "cars" as const, title: "قطع غيار السيارات", subtitle: "ابحث حسب المركبة أو رقم القطعة", icon: "🚘" },
+  { id: "automotive" as const, title: "قطع غيار السيارات", subtitle: "ابحث حسب المركبة أو رقم القطعة", icon: "🚘" },
   { id: "phones" as const, title: "قطع غيار الهواتف", subtitle: "ابحث حسب الشركة والطراز", icon: "📱" },
+  { id: "equipment" as const, title: "قطع المعدات والآلات", subtitle: "المعدات الصناعية والهيدروليك والنيوماتيك", icon: "🏭" },
+  { id: "engineering" as const, title: "الأجهزة والأدوات الهندسية", subtitle: "أجهزة القياس والفحص والمختبرات", icon: "📐" },
+  { id: "surplus" as const, title: "قطع مستعملة وفائضة", subtitle: "مستعمل وجديد غير مستخدم وفائض المشاريع", icon: "♻️" },
 ];
 
 export default function HomePage() {
@@ -47,11 +50,12 @@ export default function HomePage() {
         if (!cancelled) {
           setProducts(rows.flatMap((row) => {
             const scope = row.categories.scope;
-            if (scope !== "automotive" && scope !== "phones") return [];
+            if (!["automotive", "phones", "equipment", "engineering", "surplus"].includes(scope)) return [];
             const name = row.title_ar || row.title_en || "قطعة غيار";
             const type = row.brand || row.sku || row.categories.name_ar;
             const detail = row.description || (row.condition === "used" ? "قطعة مستعملة" : row.condition === "refurbished" ? "قطعة مجددة" : "قطعة جديدة");
-            return [{ id: row.id, name, category: scope === "automotive" ? "cars" : "phones", type, detail, icon: scope === "automotive" ? "⚙️" : "📱", searchable: [name, row.title_en, row.brand, row.sku, row.description, row.categories.name_ar].filter(Boolean).join(" ").toLocaleLowerCase("ar") }];
+            const icon = scope === "automotive" ? "⚙️" : scope === "phones" ? "📱" : scope === "equipment" ? "🏭" : scope === "engineering" ? "📐" : "♻️";
+            return [{ id: row.id, name, category: scope as Exclude<Category, "all">, type, detail, icon, searchable: [name, row.title_en, row.brand, row.sku, row.description, row.categories.name_ar].filter(Boolean).join(" ").toLocaleLowerCase("ar") }];
           }));
         }
       } catch {
@@ -159,8 +163,7 @@ export default function HomePage() {
           <div><span className="section-kicker">استكشف الكتالوج</span><h2>منتجات مختارة</h2></div>
           <div className="filter-tabs" aria-label="تصفية المنتجات">
             <button className={category === "all" ? "active" : ""} onClick={() => setCategory("all")}>الكل</button>
-            <button className={category === "cars" ? "active" : ""} onClick={() => setCategory("cars")}>السيارات</button>
-            <button className={category === "phones" ? "active" : ""} onClick={() => setCategory("phones")}>الهواتف</button>
+            {categories.map((item) => <button key={item.id} className={category === item.id ? "active" : ""} onClick={() => setCategory(item.id)}>{item.title}</button>)}
           </div>
         </div>
         <p className="demo-note">{catalogError ? "تعذر تحميل الكتالوج حالياً. حاول تحديث الصفحة لاحقاً." : loadingProducts ? "جارٍ تحميل المنتجات المنشورة..." : products.length ? `يعرض الكتالوج ${filteredProducts.length} من المنتجات المنشورة.` : "لا توجد منتجات منشورة حالياً. يمكنك إرسال طلب توفير للقطعة التي تبحث عنها."}</p>
