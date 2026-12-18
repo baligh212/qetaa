@@ -182,3 +182,11 @@ button{cursor:pointer}
 .seller-product-actions form{margin:0}
 .seller-archive{border:1px solid #dbe4ef;background:#fff;border-radius:9px;padding:6px 10px;color:#64748b;font:inherit;font-size:11px}
 @media(max-width:650px){.seller-shell{padding:18px 14px 50px}.seller-header{margin-bottom:24px}.seller-panel{padding:21px}.seller-form-grid{grid-template-columns:1fr}.seller-profile-heading{align-items:flex-start;flex-direction:column}.seller-product-row{align-items:flex-start;flex-direction:column}.seller-product-actions{width:100%;justify-content:space-between}}
+
+/* Platform administration */
+.admin-review-row{align-items:flex-start}
+.admin-review-row .seller-product-actions{flex-wrap:wrap;justify-content:flex-end}
+.admin-review-row .seller-primary-link{margin:0;border:0;cursor:pointer;font:inherit;font-size:12px;padding:8px 13px}
+.admin-review-row .seller-primary-link:disabled{opacity:.45;cursor:not-allowed}
+.admin-review-row .seller-archive{padding:8px 13px;cursor:pointer}
+@media(max-width:650px){.admin-review-row .seller-product-actions{justify-content:flex-start}}
