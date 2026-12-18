@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/src/lib/supabase/server";
-import { createSellerProduct, archiveSellerProduct, createSourcingQuote } from "./actions";
+import { createSellerProduct, archiveSellerProduct, createSourcingQuote, updateSellerOrderStatus } from "./actions";
 import { signOut } from "@/app/account/actions";
 
 export const metadata = { title: "بوابة البائع | QETAA" };
 export const dynamic = "force-dynamic";
 
-type SellerPageProps = { searchParams: Promise<{ notice?: string; product?: string; quote?: string }> };
+type SellerPageProps = { searchParams: Promise<{ notice?: string; product?: string; quote?: string; order?: string }> };
 
 const notices: Record<string, string> = {
   submitted: "تم إرسال طلب التسجيل بنجاح. حسابك الآن بانتظار مراجعة الإدارة.",
@@ -25,7 +25,7 @@ export default async function SellerPage({ searchParams }: SellerPageProps) {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/auth?next=/seller");
-  const { notice, product, quote } = await searchParams;
+  const { notice, product, quote, order } = await searchParams;
 
   const { data: seller } = await supabase
     .from("seller_profiles")
@@ -44,6 +44,21 @@ export default async function SellerPage({ searchParams }: SellerPageProps) {
     : [{ data: [] }, { data: [] }];
   const sourcingRequestById = new Map((sourcingRequests ?? []).map((request) => [request.id, request]));
 
+  const { data: sellerOrders } = seller?.status === "approved"
+    ? await supabase.from("orders")
+        .select("id,status,total,currency_code,shipping_address,customer_note,created_at")
+        .order("created_at", { ascending: false }).limit(100)
+    : { data: [] };
+  const sellerOrderIds = (sellerOrders ?? []).map((item) => item.id);
+  const { data: sellerOrderItems } = sellerOrderIds.length
+    ? await supabase.from("order_items")
+        .select("order_id,product_title_snapshot,quantity,line_total,currency_code")
+        .in("order_id", sellerOrderIds)
+    : { data: [] };
+  const sellerItemsByOrder = new Map<string, typeof sellerOrderItems>(
+    sellerOrderIds.map((id) => [id, (sellerOrderItems ?? []).filter((line) => line.order_id === id)])
+  );
+
   return (
     <main className="seller-shell">
       <header className="seller-header">
@@ -59,6 +74,7 @@ export default async function SellerPage({ searchParams }: SellerPageProps) {
         {notice && notices[notice] && <p className="seller-feedback success" role="status">{notices[notice]}</p>}
         {product && productNotices[product] && <p className={product === "submitted" || product === "archived" ? "seller-feedback success" : "seller-feedback error"} role="status">{productNotices[product]}</p>}
         {quote && <p className={quote === "submitted" ? "seller-feedback success" : "seller-feedback error"} role="status">{quote === "submitted" ? "تم إرسال عرض السعر بنجاح." : quote === "unavailable" ? "الطلب لم يعد متاحاً لاستقبال العروض." : quote === "invalid" ? "تحقق من السعر والعملة والكمية وتاريخ الصلاحية." : "تعذر إرسال عرض السعر. تحقق من البيانات وحاول مجدداً."}</p>}
+        {order && <p className={order === "updated" ? "seller-feedback success" : "seller-feedback error"} role="status">{order === "updated" ? "تم تحديث حالة الطلب." : order === "transition" ? "لا يمكن الانتقال إلى هذه الحالة من الحالة الحالية." : order === "forbidden" ? "هذا الطلب لا يتبع متجرك أو لا يمكن الوصول إليه." : order === "invalid" ? "بيانات تحديث الطلب غير صحيحة." : "تعذر تحديث الطلب. حاول مرة أخرى."}</p>}
 
         {!seller ? (
           <section className="seller-panel">
@@ -87,6 +103,35 @@ export default async function SellerPage({ searchParams }: SellerPageProps) {
                   <span className="section-kicker">كتالوج النشاط</span><h2>إضافة منتج جديد</h2>
                   <p>كل منتج جديد يُرسل للمراجعة ولا يظهر للعامة إلا بعد اعتماده.</p>
                   <SellerProductForm action={createSellerProduct} supabase={supabase} />
+                </section>
+                <section className="seller-panel" id="seller-orders">
+                  <span className="section-kicker">تنفيذ المبيعات</span><h2>طلبات متجرك ({sellerOrders?.length ?? 0})</h2>
+                  <p>تظهر هنا الطلبات التي تحتوي على منتجات متجرك فقط. يمكنك تحديث مراحل التجهيز والشحن والتسليم بالتتابع.</p>
+                  {!sellerOrders?.length ? <p className="seller-empty">لا توجد طلبات مرتبطة بمنتجات متجرك حالياً.</p> : (
+                    <div className="seller-product-list">
+                      {sellerOrders.map((item) => {
+                        const address = item.shipping_address as { full_name?: string; phone?: string; city?: string; address?: string } | null;
+                        const allowedNext: Record<string, string> = { pending: "confirmed", confirmed: "processing", processing: "shipped", shipped: "delivered" };
+                        const next = allowedNext[item.status];
+                        return <article className="seller-product-row admin-review-row" key={item.id}>
+                          <div className="admin-request-details">
+                            <strong>طلب #{item.id.slice(0, 8)}</strong>
+                            <small>الحالة: {({ pending: "بانتظار التأكيد", confirmed: "مؤكد", processing: "قيد التجهيز", shipped: "تم الشحن", delivered: "تم التسليم", cancelled: "ملغي" } as Record<string,string>)[item.status] ?? item.status}</small>
+                            <small>الإجمالي: {Number(item.total).toLocaleString("en-US")} {item.currency_code} · {new Date(item.created_at).toLocaleDateString("ar")}</small>
+                            {(sellerItemsByOrder.get(item.id) ?? []).map((line,index) => <small key={index}>{line.product_title_snapshot} × {line.quantity} · {Number(line.line_total).toLocaleString("en-US")} {line.currency_code}</small>)}
+                            {address && <small>المستلم: {address.full_name || "—"} · {address.city || "—"} · {address.address || "—"}</small>}
+                            {address?.phone && <small>الهاتف: <a href={`tel:${address.phone}`} dir="ltr">{address.phone}</a></small>}
+                            {item.customer_note && <small>ملاحظة العميل: {item.customer_note}</small>}
+                          </div>
+                          {next && <form action={updateSellerOrderStatus} className="admin-operation-form">
+                            <input type="hidden" name="order_id" value={item.id}/>
+                            <input type="hidden" name="status" value={next}/>
+                            <button className="seller-primary-link" type="submit">{({ confirmed: "تأكيد الطلب", processing: "بدء التجهيز", shipped: "تسجيل الشحن", delivered: "تأكيد التسليم" } as Record<string,string>)[next]}</button>
+                          </form>}
+                        </article>;
+                      })}
+                    </div>
+                  )}
                 </section>
                 <section className="seller-panel" id="seller-quotes">
                   <span className="section-kicker">عروض الأسعار</span><h2>إرسال عرض لطلب توفير</h2>
