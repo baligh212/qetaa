@@ -22,6 +22,10 @@ export async function submitSourcingRequest(formData: FormData) {
   const vehicleYearRaw = clean(formData.get("vehicle_year"), 4);
   const phoneManufacturer = clean(formData.get("phone_manufacturer"), 80) || null;
   const phoneModel = clean(formData.get("phone_model"), 100) || null;
+  const additionalCategoryDetails = scope !== "automotive" && scope !== "phones"
+    ? [vehicleMake && "الشركة / الماركة: " + vehicleMake, vehicleModel && "الموديل / الطراز: " + vehicleModel].filter(Boolean).join(" · ")
+    : "";
+  const requestDescription = [description, additionalCategoryDetails].filter(Boolean).join("\n").slice(0, 1200) || null;
 
   if (!["automotive", "phones", "equipment", "engineering", "surplus"].includes(scope) || partName.length < 2 || !/^\+?[0-9]{7,18}$/.test(phone)) {
     redirect("/account?request=invalid#request-form");
