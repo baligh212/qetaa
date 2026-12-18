@@ -190,3 +190,23 @@ button{cursor:pointer}
 .admin-review-row .seller-primary-link:disabled{opacity:.45;cursor:not-allowed}
 .admin-review-row .seller-archive{padding:8px 13px;cursor:pointer}
 @media(max-width:650px){.admin-review-row .seller-product-actions{justify-content:flex-start}}
+
+
+/* QETAA platform admin operations */
+.admin-content{max-width:1120px}
+.admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 28px}
+.admin-stats article{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:3px}
+.admin-stats strong{font-size:27px;line-height:1.2;color:var(--blue)}
+.admin-stats span{font-size:11px;color:var(--muted)}
+.admin-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-category-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.admin-category-row>div,.admin-request-details{display:grid;gap:3px;min-width:0}
+.admin-category-row strong,.admin-request-details strong{font-size:14px}
+.admin-category-row small,.admin-request-details small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.admin-category-row button,.admin-request-actions button{white-space:nowrap}
+.admin-request-row{align-items:flex-start}
+.admin-request-details{flex:1}
+.admin-private-contact{color:#1b5d9b!important}
+.admin-private-contact a{text-decoration:underline;direction:ltr;display:inline-block}
+.admin-request-actions{max-width:230px;flex-wrap:wrap;justify-content:flex-start}
+@media(max-width:720px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-category-grid{grid-template-columns:1fr}.admin-request-row{flex-direction:column}.admin-request-actions{max-width:none;width:100%}.admin-category-row{align-items:flex-start}.admin-category-row button{font-size:11px;padding:8px 10px}}
