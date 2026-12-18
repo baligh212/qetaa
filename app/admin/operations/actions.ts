@@ -62,10 +62,13 @@ export async function saveProductPrice(formData: FormData) {
       !Number.isFinite(amount) || amount <= 0 || amount > 999999999) {
     redirect("/admin/operations?error=invalid");
   }
-  const { error } = await supabase.from("product_prices").upsert({
-    product_id: productId, currency_code: currency, amount, is_active: true,
-  }, { onConflict: "product_id,currency_code" });
-  if (error) redirect("/admin/operations?error=save");
+  const { data: existing, error: lookupError } = await supabase.from("product_prices")
+    .select("id").eq("product_id", productId).eq("currency_code", currency).maybeSingle();
+  if (lookupError) redirect("/admin/operations?error=save");
+  const saved = existing
+    ? await supabase.from("product_prices").update({ amount, is_active: true }).eq("id", existing.id)
+    : await supabase.from("product_prices").insert({ product_id: productId, currency_code: currency, amount, is_active: true });
+  if (saved.error) redirect("/admin/operations?error=save");
   revalidatePath("/admin/operations");
   revalidatePath("/");
   redirect("/admin/operations?notice=price-updated");
