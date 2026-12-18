@@ -298,3 +298,13 @@ button{cursor:pointer}
 .product-visual>svg{width:54px;height:54px;filter:drop-shadow(0 8px 12px #102d4b18)}
 @media(max-width:900px){.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:540px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category-card{min-height:188px;padding:17px 10px}.category-icon{width:66px;height:66px;flex-basis:66px;border-radius:19px}.category-icon svg{width:35px;height:35px}.category-text strong{font-size:13px}.category-text small{font-size:10px}}
+
+/* QETAA admin sales reports */
+.admin-report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.admin-report-card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:15px;background:#fbfcfe}
+.admin-report-card h3{margin:0 0 12px;color:var(--navy);font-size:14px}
+.admin-report-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e9eef5;font-size:12px}
+.admin-report-row:last-child{border-bottom:0}
+.admin-report-row span{color:var(--muted);overflow-wrap:anywhere}
+.admin-report-row strong{color:var(--navy);white-space:nowrap}
+@media(max-width:760px){.admin-report-grid{grid-template-columns:1fr}}
