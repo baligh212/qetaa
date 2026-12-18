@@ -142,10 +142,10 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
               <input name="part_number" maxLength={100} placeholder="OEM / Part Number" dir="ltr" />
             </label>
             <div className="sourcing-form-grid">
-              <label>الشركة / الماركة (للسيارات)
+              <label>الشركة / الماركة
                 <input name="vehicle_make" maxLength={80} placeholder="Toyota" />
               </label>
-              <label>موديل السيارة
+              <label>الموديل / الطراز
                 <input name="vehicle_model" maxLength={80} placeholder="Corolla" />
               </label>
               <label>سنة الصنع
