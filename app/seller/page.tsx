@@ -155,7 +155,7 @@ async function SellerProductForm({ action, supabase }: { action: (formData: Form
     <form action={action} className="seller-form">
       <label>اسم القطعة<input name="title_ar" required minLength={2} maxLength={160} placeholder="اسم قطعة الغيار" /></label>
       <div className="seller-form-grid">
-        <label>القسم<select name="category_id" required defaultValue=""><option value="" disabled>اختر القسم</option>{(categories ?? []).map((category) => <option key={category.id} value={category.id}>{category.scope === "automotive" ? "سيارات — " : "هواتف — "}{category.name_ar}</option>)}</select></label>
+        <label>القسم<select name="category_id" required defaultValue=""><option value="" disabled>اختر القسم</option>{(categories ?? []).map((category) => <option key={category.id} value={category.id}>{({ automotive: "سيارات", phones: "هواتف", equipment: "معدات وآلات", engineering: "أجهزة وأدوات هندسية", surplus: "مستعمل وفائض", general: "عام" } as Record<string, string>)[category.scope] || "عام"} — {category.name_ar}</option>)}</select></label>
         <label>الحالة<select name="condition" defaultValue="new"><option value="new">جديد</option><option value="used">مستعمل</option><option value="refurbished">مجدّد</option></select></label>
         <label>الماركة<input name="brand" maxLength={100} placeholder="الشركة أو الماركة" /></label>
         <label>رقم القطعة<input name="sku" maxLength={100} dir="ltr" placeholder="SKU / OEM" /></label>
