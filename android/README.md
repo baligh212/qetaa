@@ -5,7 +5,7 @@ A lightweight Android application for the QETAA spare-parts marketplace.
 ## App details
 
 - Application ID: `com.qetaa.app`
-- Version: `1.0.3` (versionCode 4)
+- Version: `1.0.4` (versionCode 5)
 - Minimum Android: 6.0 (API 23)
 - Target Android: API 35
 - Production web app: https://qetaa-web-production.up.railway.app
