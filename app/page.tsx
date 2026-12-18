@@ -13,6 +13,8 @@ type CatalogProduct = {
   detail: string;
   icon: string;
   searchable: string;
+  imageUrl: string | null;
+  isDemo: boolean;
 };
 
 const categories = [
@@ -51,14 +53,14 @@ export default function HomePage() {
         const supabase = createClient();
         const { data, error } = await supabase
           .from("products")
-          .select("id,title_ar,title_en,description,brand,sku,condition,categories!inner(name_ar,scope)")
+          .select("id,title_ar,title_en,description,brand,sku,condition,image_url,is_demo,categories!inner(name_ar,scope)")
           .eq("status", "active")
           .order("created_at", { ascending: false })
           .limit(48);
         if (error) throw error;
         const rows = (data ?? []) as unknown as Array<{
           id: string; title_ar: string; title_en: string | null; description: string | null;
-          brand: string | null; sku: string | null; condition: string;
+          brand: string | null; sku: string | null; condition: string; image_url: string | null; is_demo: boolean;
           categories: { name_ar: string; scope: string };
         }>;
         if (!cancelled) {
@@ -69,7 +71,7 @@ export default function HomePage() {
             const type = row.brand || row.sku || row.categories.name_ar;
             const detail = row.description || (row.condition === "used" ? "قطعة مستعملة" : row.condition === "refurbished" ? "قطعة مجددة" : "قطعة جديدة");
             const icon = scope;
-            return [{ id: row.id, name, category: scope as Exclude<Category, "all">, type, detail, icon, searchable: [name, row.title_en, row.brand, row.sku, row.description, row.categories.name_ar].filter(Boolean).join(" ").toLocaleLowerCase("ar") }];
+            return [{ id: row.id, name, category: scope as Exclude<Category, "all">, type, detail, icon, imageUrl: row.image_url, isDemo: row.is_demo, searchable: [name, row.title_en, row.brand, row.sku, row.description, row.categories.name_ar].filter(Boolean).join(" ").toLocaleLowerCase("ar") }];
           }));
         }
       } catch {
@@ -184,7 +186,7 @@ export default function HomePage() {
         <div className="product-grid">
           {filteredProducts.length ? filteredProducts.map((product) => (
             <article className="product-card" key={product.id}>
-              <div className={`product-visual ${product.category}`}><CategoryGlyph kind={product.category} /><small>{product.type}</small></div>
+              <div className={`product-visual ${product.category}`}>{product.imageUrl ? <img src={product.imageUrl} alt={product.name} loading="lazy" /> : <CategoryGlyph kind={product.category} />}<small>{product.type}</small>{product.isDemo && <span className="demo-product-badge">بيانات تجريبية</span>}</div>
               <div className="product-info"><span className="product-type">{product.type}</span><h3>{product.name}</h3><p>{product.detail}</p><a className="account-home" href={`/product/${product.id}`}>عرض التفاصيل <span>←</span></a></div>
             </article>
           )) : <div className="empty-state">{loadingProducts ? "جارٍ تحميل المنتجات..." : catalogError ? "تعذر الاتصال بالكتالوج. يرجى المحاولة لاحقاً." : "لا توجد منتجات منشورة حالياً في هذا القسم. أرسل طلب توفير وسنساعدك في العثور على القطعة."}</div>}
