@@ -109,3 +109,71 @@ export async function archiveSellerProduct(formData: FormData) {
   revalidatePath("/");
   redirect("/seller?product=archived#seller-products");
 }
+
+
+export async function createSourcingQuote(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth?next=/seller");
+
+  const requestId = value(formData, "request_id", 64);
+  const amountRaw = value(formData, "amount", 32);
+  const currency = value(formData, "currency_code", 3).toUpperCase();
+  const quantityRaw = value(formData, "quantity_available", 10);
+  const notes = value(formData, "notes", 800) || null;
+  const validUntilRaw = value(formData, "valid_until", 40);
+  const amount = Number(amountRaw);
+  const quantity = Number(quantityRaw);
+  const validCurrencies = ["YER", "USD", "SAR"];
+
+  if (!/^[0-9a-f-]{36}$/i.test(requestId) ||
+      !Number.isFinite(amount) || amount <= 0 || amount > 999999999 ||
+      !Number.isInteger(quantity) || quantity < 1 || quantity > 100000 ||
+      !validCurrencies.includes(currency)) {
+    redirect("/seller?quote=invalid#seller-quotes");
+  }
+
+  let validUntil: string | null = null;
+  if (validUntilRaw) {
+    const parsed = new Date(validUntilRaw);
+    if (Number.isNaN(parsed.getTime()) || parsed.getTime() <= Date.now()) {
+      redirect("/seller?quote=invalid#seller-quotes");
+    }
+    validUntil = parsed.toISOString();
+  }
+
+  const { data: seller, error: sellerError } = await supabase
+    .from("seller_profiles")
+    .select("id,status")
+    .eq("owner_user_id", user.id)
+    .maybeSingle();
+  if (sellerError || !seller || seller.status !== "approved") {
+    redirect("/seller?notice=not-approved");
+  }
+
+  const { data: request, error: requestError } = await supabase
+    .from("sourcing_requests")
+    .select("id")
+    .eq("id", requestId)
+    .in("status", ["submitted", "reviewing", "quoted"])
+    .maybeSingle();
+  if (requestError || !request) redirect("/seller?quote=unavailable#seller-quotes");
+
+  const { error } = await supabase.from("sourcing_quotes").insert({
+    request_id: requestId,
+    seller_id: seller.id,
+    product_id: null,
+    amount,
+    currency_code: currency,
+    quantity_available: quantity,
+    notes,
+    valid_until: validUntil,
+    status: "quoted",
+  });
+  if (error) redirect("/seller?quote=error#seller-quotes");
+
+  revalidatePath("/seller");
+  revalidatePath("/admin");
+  revalidatePath("/account");
+  redirect("/seller?quote=submitted#seller-quotes");
+}
