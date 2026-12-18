@@ -23,7 +23,7 @@ export async function submitSourcingRequest(formData: FormData) {
   const phoneManufacturer = clean(formData.get("phone_manufacturer"), 80) || null;
   const phoneModel = clean(formData.get("phone_model"), 100) || null;
 
-  if (!["automotive", "phones"].includes(scope) || partName.length < 2 || !/^\+?[0-9]{7,18}$/.test(phone)) {
+  if (!["automotive", "phones", "equipment", "engineering", "surplus"].includes(scope) || partName.length < 2 || !/^\+?[0-9]{7,18}$/.test(phone)) {
     redirect("/account?request=invalid#request-form");
   }
   const vehicleYear = vehicleYearRaw ? Number(vehicleYearRaw) : null;
