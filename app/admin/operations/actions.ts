@@ -42,11 +42,13 @@ export async function saveInventoryLevel(formData: FormData) {
       !Number.isInteger(quantity) || quantity < 0 || quantity > 10000000) {
     redirect("/admin/operations?error=invalid");
   }
-  const { error } = await supabase.from("inventory_levels").upsert({
-    product_id: productId, location_code: location, quantity,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: "product_id,location_code" });
-  if (error) redirect("/admin/operations?error=save");
+  const { data: existing, error: lookupError } = await supabase.from("inventory_levels")
+    .select("id").eq("product_id", productId).eq("location_code", location).maybeSingle();
+  if (lookupError) redirect("/admin/operations?error=save");
+  const saved = existing
+    ? await supabase.from("inventory_levels").update({ quantity, updated_at: new Date().toISOString() }).eq("id", existing.id)
+    : await supabase.from("inventory_levels").insert({ product_id: productId, location_code: location, quantity });
+  if (saved.error) redirect("/admin/operations?error=save");
   revalidatePath("/admin/operations");
   redirect("/admin/operations?notice=stock-updated");
 }
