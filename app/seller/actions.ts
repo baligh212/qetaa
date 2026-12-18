@@ -176,3 +176,32 @@ export async function createSourcingQuote(formData: FormData) {
   revalidatePath("/account");
   redirect("/seller?quote=submitted#seller-quotes");
 }
+
+
+export async function updateSellerOrderStatus(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth?next=/seller");
+
+  const orderId = value(formData, "order_id", 36);
+  const status = value(formData, "status", 24);
+  if (!/^[0-9a-f-]{36}$/i.test(orderId) ||
+      !["confirmed", "processing", "shipped", "delivered"].includes(status)) {
+    redirect("/seller?order=invalid#seller-orders");
+  }
+
+  const { error } = await supabase.rpc("seller_update_order_status", {
+    p_order_id: orderId,
+    p_new_status: status,
+  });
+  if (error) {
+    const code = error.message.includes("invalid_order_transition") ? "transition" :
+      error.message.includes("seller_order_not_found") ? "forbidden" : "error";
+    redirect(`/seller?order=${code}#seller-orders`);
+  }
+
+  revalidatePath("/seller");
+  revalidatePath("/account");
+  revalidatePath("/admin/operations");
+  redirect("/seller?order=updated#seller-orders");
+}
