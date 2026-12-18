@@ -696,6 +696,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_customer_order: {
+        Args: { p_items: Json; p_currency_code: string; p_shipping_address: Json; p_customer_note?: string | null }
+        Returns: string
+      }
       is_platform_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean
