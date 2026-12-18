@@ -96,7 +96,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
                 return <article className="seller-product-row admin-review-row" key={item.id}>
                   <div className="admin-request-details">
                     <strong>{item.part_name}</strong>
-                    <small>{item.scope === "automotive" ? "قطع سيارات" : "قطع هواتف"} · {item.part_number || "بدون رقم قطعة"} · {item.city}</small>
+                    <small>{({ automotive: "قطع سيارات", phones: "قطع هواتف", equipment: "معدات وآلات", engineering: "أجهزة وأدوات هندسية", surplus: "مستعمل وفائض" } as Record<string, string>)[item.scope] || "قطع عامة"} · {item.part_number || "بدون رقم قطعة"} · {item.city}</small>
                     <small>حالة الطلب: {item.status === "submitted" ? "تم الاستلام" : item.status === "reviewing" ? "قيد المراجعة" : item.status === "quoted" ? "توجد عروض" : item.status === "unavailable" ? "غير متوفر" : item.status === "closed" ? "مغلق" : item.status}</small>
                     <small>تاريخ الإرسال: {new Date(item.created_at).toLocaleDateString("ar")}</small>
                     {offers.length > 0 ? (
@@ -130,6 +130,9 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
               <select name="scope" required defaultValue="automotive">
                 <option value="automotive">قطع غيار سيارات</option>
                 <option value="phones">قطع غيار هواتف</option>
+                <option value="equipment">قطع المعدات والآلات</option>
+                <option value="engineering">الأجهزة والأدوات الهندسية</option>
+                <option value="surplus">قطع مستعملة وفائضة</option>
               </select>
             </label>
             <label>اسم القطعة المطلوبة
