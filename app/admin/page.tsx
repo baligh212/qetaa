@@ -88,7 +88,7 @@ export default async function AdminPage({ searchParams }: Props) {
     <main className="seller-shell">
       <header className="seller-header">
         <Link href="/" className="brand"><span className="brand-mark">Q</span><span className="brand-name">QETAA</span></Link>
-        <div className="seller-header-actions"><Link href="/account">حسابي</Link><span>إدارة المنصة</span></div>
+        <div className="seller-header-actions"><Link href="/account">حسابي</Link><Link href="/admin/operations">الطلبات والمخزون والأسعار</Link><span>إدارة المنصة</span></div>
       </header>
       <div className="seller-content admin-content">
         <section className="seller-welcome">
