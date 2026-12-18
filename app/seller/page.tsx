@@ -160,6 +160,12 @@ async function SellerProductForm({ action, supabase }: { action: (formData: Form
         <label>الماركة<input name="brand" maxLength={100} placeholder="الشركة أو الماركة" /></label>
         <label>رقم القطعة<input name="sku" maxLength={100} dir="ltr" placeholder="SKU / OEM" /></label>
       </div>
+      <div className="seller-form-grid">
+        <label>السعر بالريال اليمني YER<input name="price_yer" type="number" min="0.01" max="999999999" step="0.01" placeholder="اختياري" /></label>
+        <label>السعر بالدولار USD<input name="price_usd" type="number" min="0.01" max="999999999" step="0.01" placeholder="اختياري" /></label>
+        <label>السعر بالريال السعودي SAR<input name="price_sar" type="number" min="0.01" max="999999999" step="0.01" placeholder="اختياري" /></label>
+        <label>الكمية المتوفرة<input name="quantity" type="number" min="0" max="1000000" step="1" defaultValue="0" /></label>
+      </div>
       <label>وصف المنتج<textarea name="description" rows={3} maxLength={1200} placeholder="تفاصيل التوافق والمواصفات..." /></label>
       <button className="auth-submit" type="submit" disabled={!categories?.length}>{categories?.length ? "إرسال للمراجعة" : "لا توجد فئات متاحة حالياً"}</button>
     </form>
