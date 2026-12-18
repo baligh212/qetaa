@@ -1,10 +1,14 @@
 package com.qetaa.app;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.net.Uri;
+import android.net.http.SslError;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.CookieManager;
@@ -15,15 +19,10 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.net.http.SslError;
 import android.widget.FrameLayout;
 import android.widget.ProgressBar;
-import android.graphics.Color;
 
-import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.AppCompatActivity;
-
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends Activity {
     private static final String HOME_URL = "https://qetaa-web-production.up.railway.app/";
     private static final String ALLOWED_HOST = "qetaa-web-production.up.railway.app";
 
@@ -34,7 +33,6 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         getWindow().setStatusBarColor(Color.rgb(11, 31, 58));
         getWindow().setNavigationBarColor(Color.rgb(11, 31, 58));
 
@@ -44,12 +42,8 @@ public class MainActivity extends AppCompatActivity {
         progressBar.setMax(100);
         progressBar.setIndeterminate(false);
         progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(22, 119, 232)));
-
-        root.addView(webView, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT));
-        FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, dp(3));
+        root.addView(webView, new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(-1, dp(3));
         root.addView(progressBar, progressParams);
         setContentView(root);
 
@@ -64,7 +58,9 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        settings.setSafeBrowsingEnabled(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            settings.setSafeBrowsingEnabled(true);
+        }
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -78,18 +74,15 @@ public class MainActivity extends AppCompatActivity {
                 progressBar.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
             }
         });
-
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String scheme = uri.getScheme() == null ? "" : uri.getScheme();
                 String host = uri.getHost() == null ? "" : uri.getHost();
-
                 if ("https".equalsIgnoreCase(scheme) && ALLOWED_HOST.equalsIgnoreCase(host)) {
                     return false;
                 }
-
                 if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)
                         || "mailto".equalsIgnoreCase(scheme) || "tel".equalsIgnoreCase(scheme)) {
                     try {
@@ -133,17 +126,6 @@ public class MainActivity extends AppCompatActivity {
         if (webView.getUrl() == null) {
             webView.loadUrl(HOME_URL);
         }
-
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                if (webView.canGoBack()) {
-                    webView.goBack();
-                } else {
-                    finish();
-                }
-            }
-        });
     }
 
     private int dp(int value) {
@@ -154,6 +136,15 @@ public class MainActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle outState) {
         webView.saveState(outState);
         super.onSaveInstanceState(outState);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override
