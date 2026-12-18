@@ -191,6 +191,12 @@ export default function HomePage() {
       <footer className="site-footer">
         <a className="brand footer-brand" href="/"><span className="brand-mark">Q</span><span className="brand-name">QETAA</span></a>
         <p>كل قطعة.. في مكانها.</p>
+        <nav className="footer-links" aria-label="روابط السياسات">
+          <a href="/terms">شروط الاستخدام</a>
+          <a href="/privacy">سياسة الخصوصية</a>
+          <a href="/returns">الاستبدال والإرجاع</a>
+          <a href="/seller/register">انضم كبائع</a>
+        </nav>
         <small>© {new Date().getFullYear()} QETAA. جميع الحقوق محفوظة.</small>
       </footer>
     </main>
