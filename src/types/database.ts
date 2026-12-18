@@ -723,6 +723,10 @@ export type Database = {
         Args: { p_quote_id: string }
         Returns: string
       }
+      seller_update_order_status: {
+        Args: { p_order_id: string; p_new_status: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
