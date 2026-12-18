@@ -44,7 +44,7 @@ export async function saveInventoryLevel(formData: FormData) {
   }
   const { error } = await supabase.from("inventory_levels").upsert({
     product_id: productId, location_code: location, quantity,
-    reserved_quantity: 0, updated_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
   }, { onConflict: "product_id,location_code" });
   if (error) redirect("/admin/operations?error=save");
   revalidatePath("/admin/operations");
