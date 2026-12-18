@@ -51,6 +51,16 @@ export async function createSellerProduct(formData: FormData) {
   const description = value(formData, "description", 1200) || null;
   const condition = value(formData, "condition", 20);
   const categoryId = value(formData, "category_id", 64);
+  const partNumber = value(formData, "part_number", 120);
+  const numberType = value(formData, "number_type", 24) || "oem";
+  const vehicleMake = value(formData, "vehicle_make", 100);
+  const vehicleModel = value(formData, "vehicle_model", 100);
+  const yearStartRaw = value(formData, "year_start", 4);
+  const yearEndRaw = value(formData, "year_end", 4);
+  const phoneManufacturer = value(formData, "phone_manufacturer", 100);
+  const phoneModel = value(formData, "phone_model", 100);
+  const yearStart = yearStartRaw ? Number(yearStartRaw) : null;
+  const yearEnd = yearEndRaw ? Number(yearEndRaw) : null;
   const priceInputs = [
     { currency_code: "YER", raw: value(formData, "price_yer", 32) },
     { currency_code: "USD", raw: value(formData, "price_usd", 32) },
@@ -66,6 +76,12 @@ export async function createSellerProduct(formData: FormData) {
 
   if (title.length < 2 || !["new", "used", "refurbished"].includes(condition) ||
       !/^[0-9a-f-]{36}$/i.test(categoryId) ||
+      (partNumber.length > 0 && !["oem", "manufacturer", "aftermarket", "cross_reference"].includes(numberType)) ||
+      (!!vehicleMake !== !!vehicleModel) ||
+      (!!phoneManufacturer !== !!phoneModel) ||
+      (yearStart !== null && (!Number.isInteger(yearStart) || yearStart < 1900 || yearStart > 2200)) ||
+      (yearEnd !== null && (!Number.isInteger(yearEnd) || yearEnd < 1900 || yearEnd > 2200)) ||
+      (yearStart !== null && yearEnd !== null && yearStart > yearEnd) ||
       prices.some((item) => !Number.isFinite(item.amount) || item.amount <= 0 || item.amount > 999999999) ||
       !Number.isInteger(quantity) || quantity < 0 || quantity > 1000000) {
     redirect("/seller?product=invalid#seller-products");
@@ -80,7 +96,7 @@ export async function createSellerProduct(formData: FormData) {
 
   const { data: category } = await supabase
     .from("categories")
-    .select("id")
+    .select("id,scope")
     .eq("id", categoryId)
     .eq("is_active", true)
     .maybeSingle();
@@ -121,6 +137,30 @@ export async function createSellerProduct(formData: FormData) {
   if (stockError) {
     await supabase.from("products").update({ status: "draft" }).eq("id", createdProduct.id).eq("created_by", user.id);
     redirect("/seller?product=error#seller-products");
+  }
+
+  const detailWrites = [];
+  if (partNumber) {
+    detailWrites.push(supabase.from("product_part_numbers").insert({
+      product_id: createdProduct.id, part_number: partNumber, normalized_part_number: partNumber.toUpperCase().replace(/[^A-Z0-9]/g, ""), number_type: numberType,
+    }));
+  }
+  if (category.scope === "automotive" && vehicleMake && vehicleModel) {
+    detailWrites.push(supabase.from("vehicle_fitments").insert({
+      product_id: createdProduct.id, make: vehicleMake, model: vehicleModel, year_start: yearStart, year_end: yearEnd,
+    }));
+  }
+  if (category.scope === "phones" && phoneManufacturer && phoneModel) {
+    detailWrites.push(supabase.from("phone_compatibilities").insert({
+      product_id: createdProduct.id, manufacturer: phoneManufacturer, model: phoneModel,
+    }));
+  }
+  if (detailWrites.length) {
+    const detailResults = await Promise.all(detailWrites);
+    if (detailResults.some((result) => result.error)) {
+      await supabase.from("products").update({ status: "draft" }).eq("id", createdProduct.id).eq("created_by", user.id);
+      redirect("/seller?product=error#seller-products");
+    }
   }
   revalidatePath("/seller");
   revalidatePath("/");
