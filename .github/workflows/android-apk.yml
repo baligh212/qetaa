@@ -15,6 +15,8 @@ jobs:
   build-apk:
     name: Build signed Android APK
     runs-on: ubuntu-latest
+    env:
+      QETAA_ANDROID_KEYSTORE_BASE64: ${{ env.QETAA_ANDROID_KEYSTORE_BASE64 }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,7 +42,7 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Configure stable signing key
-        if: ${{ secrets.QETAA_ANDROID_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.QETAA_ANDROID_KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.QETAA_ANDROID_KEYSTORE_BASE64 }}
         run: |
@@ -48,7 +50,7 @@ jobs:
           test -s "$RUNNER_TEMP/qetaa-release.jks"
 
       - name: Build release APK with stable signing
-        if: ${{ secrets.QETAA_ANDROID_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.QETAA_ANDROID_KEYSTORE_BASE64 != '' }}
         env:
           QETAA_STORE_FILE: ${{ runner.temp }}/qetaa-release.jks
           QETAA_STORE_PASSWORD: ${{ secrets.QETAA_ANDROID_KEYSTORE_PASSWORD }}
@@ -57,13 +59,13 @@ jobs:
         run: gradle --no-daemon -p android assembleRelease
 
       - name: Build debug APK when stable signing is not configured
-        if: ${{ secrets.QETAA_ANDROID_KEYSTORE_BASE64 == '' }}
+        if: ${{ env.QETAA_ANDROID_KEYSTORE_BASE64 == '' }}
         run: gradle --no-daemon -p android assembleDebug
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: qetaa-android-${{ secrets.QETAA_ANDROID_KEYSTORE_BASE64 != '' && 'release-signed' || 'debug-signed' }}
+          name: qetaa-android-1.0.4
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/apk/debug/app-debug.apk
