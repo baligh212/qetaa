@@ -2,12 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/src/lib/supabase/server";
 import { signOut } from "./actions";
-import { submitSourcingRequest } from "./request-actions";
+import { acceptSourcingQuote, submitSourcingRequest } from "./request-actions";
 
 export const metadata = { title: "حسابي" };
 export const dynamic = "force-dynamic";
 
-type AccountPageProps = { searchParams: Promise<{ request?: string }> };
+type AccountPageProps = { searchParams: Promise<{ request?: string; quote?: string }> };
 
 const requestMessages: Record<string, string> = {
   submitted: "تم استلام طلبك بنجاح. سيظهر لاحقاً ضمن سجل طلباتك.",
@@ -16,12 +16,12 @@ const requestMessages: Record<string, string> = {
   "contact-error": "تم إنشاء الطلب، لكن تعذر حفظ بيانات التواصل. يرجى التواصل مع الدعم.",
 };
 
-export default async function AccountPage({ searchParams }: AccountPageProps) {
+const quoteMessages: Record<string, string> = { accepted: "تم قبول العرض وإغلاق بقية العروض على هذا الطلب.", unavailable: "انتهت صلاحية العرض أو لم يعد متاحاً.", invalid: "العرض غير موجود أو لا يخص حسابك.", error: "تعذر قبول العرض حالياً. حاول مرة أخرى." };\n\nexport default async function AccountPage({ searchParams }: AccountPageProps) {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/auth?next=/account");
 
-  const { request } = await searchParams;
+  const { request, quote } = await searchParams;
   const { data: isAdmin } = await supabase.rpc("is_platform_admin");
   const { data: customerOrders } = await supabase.from("orders")
     .select("id,status,total,currency_code,created_at")
@@ -86,7 +86,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
 
         <section className="request-form-card">
           <span className="section-kicker">متابعة الطلبات</span>
-          <h2>طلبات التوفير والعروض الواردة</h2>
+          <h2>طلبات التوفير والعروض الواردة</h2>\n          {quote && quoteMessages[quote] && <p className={quote === "accepted" ? "request-feedback success" : "request-feedback error"} role="status">{quoteMessages[quote]}</p>}
           {!customerRequests?.length ? <p className="seller-empty">لم ترسل طلبات توفير بعد. استخدم النموذج لإرسال طلبك الأول.</p> : (
             <div className="seller-product-list">
               {customerRequests.map((item) => {
@@ -103,7 +103,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
                         {offers.map((offer) => <div className="customer-quote-item" key={offer.id}>
                           <span>{Number(offer.amount).toLocaleString("en-US")} {offer.currency_code} · الكمية {offer.quantity_available}</span>
                           <small>الحالة: {offer.status === "quoted" ? "عرض مقدم" : offer.status}{offer.valid_until ? ` · صالح حتى ${new Date(offer.valid_until).toLocaleDateString("ar")}` : ""}</small>
-                          {offer.notes && <small>{offer.notes}</small>}
+                          {offer.notes && <small>{offer.notes}</small>}\n                          {offer.status === "quoted" && item.status !== "accepted" && item.status !== "closed" && <form action={acceptSourcingQuote}><input type="hidden" name="quote_id" value={offer.id}/><button className="seller-primary-link" type="submit">قبول هذا العرض</button></form>}
                         </div>)}
                       </div>
                     ) : <small>لم تصل عروض أسعار لهذا الطلب بعد.</small>}
