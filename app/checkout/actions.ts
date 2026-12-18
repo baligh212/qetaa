@@ -14,14 +14,14 @@ export async function submitCheckout(formData: FormData) {
   const quantity = Number(field(formData, "quantity", 4));
   const currency = field(formData, "currency_code", 3).toUpperCase();
   const fullName = field(formData, "full_name", 120);
-  const phone = field(formData, "phone", 24).replace(/[\\s()-]/g, "");
+  const phone = field(formData, "phone", 24).replace(/[\s()-]/g, "");
   const city = field(formData, "city", 100);
   const address = field(formData, "address", 500);
   const note = field(formData, "customer_note", 1000);
 
   if (!/^[0-9a-f-]{36}$/i.test(productId) || !Number.isInteger(quantity) || quantity < 1 || quantity > 999 ||
       !["YER", "USD", "SAR"].includes(currency) || fullName.length < 2 ||
-      !/^\\+?[0-9]{7,18}$/.test(phone) || city.length < 2 || address.length < 4) {
+      !/^\+?[0-9]{7,18}$/.test(phone) || city.length < 2 || address.length < 4) {
     redirect(`/checkout?product=${encodeURIComponent(productId)}&error=invalid`);
   }
 
@@ -46,5 +46,5 @@ export async function submitCheckout(formData: FormData) {
 
   revalidatePath("/account");
   revalidatePath("/admin/operations");
-  redirect(`/account?order=created#orders`);
+  redirect("/account?order=created#orders");
 }
