@@ -23,6 +23,14 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
 
   const { request } = await searchParams;
   const { data: isAdmin } = await supabase.rpc("is_platform_admin");
+  const { data: customerOrders } = await supabase.from("orders")
+    .select("id,status,total,currency_code,created_at")
+    .eq("customer_id", user.id).order("created_at", { ascending: false }).limit(50);
+  const orderIds = (customerOrders ?? []).map((order) => order.id);
+  const { data: orderItems } = orderIds.length
+    ? await supabase.from("order_items").select("id,order_id,product_title_snapshot,quantity,unit_price,line_total,currency_code").in("order_id", orderIds)
+    : { data: [] };
+  const itemsByOrder = new Map<string, typeof orderItems>(orderIds.map((id) => [id, (orderItems ?? []).filter((line) => line.order_id === id)]));
   const { data: customerRequests } = await supabase.from("sourcing_requests")
     .select("id,part_name,part_number,scope,city,status,created_at")
     .eq("customer_id", user.id).order("created_at", { ascending: false }).limit(100);
@@ -54,6 +62,26 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
           <Link href="/" className="account-home">استكشاف المنصة ←</Link>
           <Link href="/seller" className="account-home">بوابة البائعين وإدارة النشاط ←</Link>
           {isAdmin && <Link href="/admin" className="account-home">لوحة إدارة المنصة ←</Link>}
+        </section>
+
+        <section className="request-form-card" id="orders">
+          <span className="section-kicker">مشترياتي</span>
+          <h2>طلبات الشراء وحالتها</h2>
+          {!customerOrders?.length ? <p className="seller-empty">لا توجد طلبات شراء حتى الآن.</p> : (
+            <div className="seller-product-list">
+              {customerOrders.map((order) => (
+                <article className="seller-product-row admin-review-row" key={order.id}>
+                  <div className="admin-request-details">
+                    <strong>طلب #{order.id.slice(0, 8)}</strong>
+                    <small>الحالة: {({ pending: "بانتظار التأكيد", confirmed: "تم التأكيد", processing: "قيد التجهيز", shipped: "تم الشحن", delivered: "تم التسليم", cancelled: "ملغي", refunded: "مسترد" } as Record<string, string>)[order.status] ?? order.status}</small>
+                    <small>الإجمالي: {Number(order.total).toLocaleString("en-US")} {order.currency_code}</small>
+                    <small>التاريخ: {new Date(order.created_at).toLocaleDateString("ar")}</small>
+                    {(itemsByOrder.get(order.id) ?? []).map((line) => <small key={line.id}>{line.product_title_snapshot} · الكمية {line.quantity} · {Number(line.line_total).toLocaleString("en-US")} {line.currency_code}</small>)}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="request-form-card">
