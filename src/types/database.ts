@@ -719,6 +719,10 @@ export type Database = {
         }
         Returns: string
       }
+      accept_sourcing_quote: {
+        Args: { p_quote_id: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
