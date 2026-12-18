@@ -201,7 +201,7 @@ async function SellerQuoteForm({ action, requests }: {
       <label>طلب توفير<select name="request_id" required defaultValue="">
         <option value="" disabled>اختر طلباً مفتوحاً</option>
         {requests.map((request) => <option key={request.id} value={request.id}>
-          {request.part_name} · {request.scope === "automotive" ? "سيارات" : "هواتف"} · {request.city}{request.part_number ? ` · ${request.part_number}` : ""}
+          {request.part_name} · {({ automotive: "سيارات", phones: "هواتف", equipment: "معدات وآلات", engineering: "أجهزة هندسية", surplus: "مستعمل وفائض" } as Record<string, string>)[request.scope] || "قطع غيار"} · {request.city}{request.part_number ? ` · ${request.part_number}` : ""}
         </option>)}
       </select></label>
       <div className="seller-form-grid">
