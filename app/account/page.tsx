@@ -41,6 +41,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
           <div className="account-detail"><span>البريد الإلكتروني</span><strong dir="ltr">{user.email}</strong></div>
           <div className="account-detail"><span>حالة البريد</span><strong>{user.email_confirmed_at ? "مؤكد" : "بانتظار التأكيد"}</strong></div>
           <Link href="/" className="account-home">استكشاف المنصة ←</Link>
+          <Link href="/seller" className="account-home">بوابة البائعين وإدارة النشاط ←</Link>
         </section>
 
         <section className="request-form-card" id="request-form">
