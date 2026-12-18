@@ -4,12 +4,17 @@ import { useMemo, useState } from "react";
 
 type Category = "all" | "cars" | "phones";
 
-const products = [
-  { id: 1, name: "فلتر زيت المحرك", category: "cars" as const, type: "قطع سيارات", detail: "مثال توضيحي · يلزم تحديد المركبة", icon: "⚙️" },
-  { id: 2, name: "شاشة بديلة للهاتف", category: "phones" as const, type: "قطع هواتف", detail: "مثال توضيحي · يلزم تحديد الطراز", icon: "▣" },
-  { id: 3, name: "فحمات فرامل أمامية", category: "cars" as const, type: "قطع سيارات", detail: "مثال توضيحي · التوافق غير مؤكد", icon: "◈" },
-  { id: 4, name: "بطارية هاتف", category: "phones" as const, type: "قطع هواتف", detail: "مثال توضيحي · يلزم تحديد الطراز", icon: "▰" },
-];
+type CatalogProduct = {
+  id: number;
+  name: string;
+  category: "cars" | "phones";
+  type: string;
+  detail: string;
+  icon: string;
+};
+
+// Production catalog is intentionally empty until approved, real products are added.
+const products: CatalogProduct[] = [];
 
 const categories = [
   { id: "cars" as const, title: "قطع غيار السيارات", subtitle: "ابحث حسب المركبة أو رقم القطعة", icon: "🚘" },
@@ -120,14 +125,14 @@ export default function HomePage() {
             <button className={category === "phones" ? "active" : ""} onClick={() => setCategory("phones")}>الهواتف</button>
           </div>
         </div>
-        <p className="demo-note">هذه بطاقات تجريبية لعرض التصميم فقط، وليست عروض بيع أو أسعار فعلية.</p>
+        <p className="demo-note">لا توجد منتجات منشورة حالياً. يمكنك إرسال طلب توفير للقطعة التي تبحث عنها.</p>
         <div className="product-grid">
           {filteredProducts.length ? filteredProducts.map((product) => (
             <article className="product-card" key={product.id}>
               <div className={`product-visual ${product.category}`}><span>{product.icon}</span><small>{product.type}</small></div>
               <div className="product-info"><span className="product-type">{product.type}</span><h3>{product.name}</h3><p>{product.detail}</p><button onClick={() => setQuery(product.name)}>اعرف المزيد <span>←</span></button></div>
             </article>
-          )) : <div className="empty-state">لا توجد نتائج مطابقة. جرّب كلمة بحث أخرى.</div>}
+          )) : <div className="empty-state">لا توجد منتجات منشورة حالياً في هذا القسم. أرسل طلب توفير وسنساعدك في العثور على القطعة.</div>}
         </div>
       </section>
 
