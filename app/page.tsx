@@ -1,4 +1,5 @@
 import Link from "next/link";
+import QetaaAIAssistant from "./ai-assistant";
 
 type Category = "all" | "automotive" | "phones" | "equipment" | "engineering" | "surplus";
 
@@ -80,6 +81,7 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      <QetaaAIAssistant />
       <footer className="site-footer">
         <Link className="brand footer-brand" href="/"><span className="brand-mark">Q</span><span className="brand-name">QETAA</span></Link>
         <p>كل قطعة.. في مكانها.</p>
