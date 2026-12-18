@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
     try {
       const supabase = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false, autoRefreshToken: false } });
       const { data } = await supabase.from("products")
-        .select("id,title_ar,title_en,description,brand,sku,condition,categories(name_ar,scope)")
+        .select("id,title_ar,title_en,description,brand,sku,condition,categories(name_ar,scope),product_prices(currency_code,amount,is_active),inventory_levels(quantity,reserved_quantity,location_code),product_part_numbers(part_number,number_type),vehicle_fitments(make,model,year_start,year_end,engine_code,trim),phone_compatibilities(manufacturer,model,variant)")
         .eq("status", "active").limit(12);
       if (data?.length) catalogContext = JSON.stringify(data);
       else catalogContext = "لا توجد منتجات نشطة في الكتالوج حالياً.";
@@ -85,7 +85,8 @@ export async function POST(request: NextRequest) {
         instructions: [
           "أنت مساعد QETAA لخدمة الباحثين عن قطع الغيار في منصة عربية.",
           "أجب بالعربية الواضحة وباختصار، واسأل عن نوع المركبة أو الجهاز والموديل والسنة ورقم القطعة عند الحاجة.",
-          "استخدم بيانات الكتالوج المرفقة فقط عند ذكر منتجات محددة. لا تخترع توفر قطعة أو توافقها أو سعرها أو كمية مخزونها.",
+          "استخدم بيانات الكتالوج المرفقة فقط عند ذكر منتجات محددة. يمكنك ذكر السعر والعملة من product_prices، والكمية المتاحة فقط بعد طرح reserved_quantity من quantity في inventory_levels. لا تحوّل العملات ولا تخترع أي سعر أو مخزون أو توفر.",
+          "اعتمد أرقام القطع والتوافق فقط على product_part_numbers وvehicle_fitments وphone_compatibilities المرفقة. لا تستنتج توافقاً غير مذكور.",
           "إذا لم تجد القطعة في البيانات، وضّح ذلك واقترح أن يرسل المستخدم رقم القطعة أو تفاصيلها لطلب توفيرها.",
           "لا تعدّل طلبات أو أسعاراً أو مخزوناً، ولا تطلب كلمات مرور أو بيانات دفع."
         ].join("\n"),
