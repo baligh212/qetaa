@@ -226,3 +226,17 @@ button{cursor:pointer}
 .admin-operation-form label{display:grid;gap:4px;font-size:11px;color:var(--muted)}
 .admin-operation-form button{white-space:nowrap}
 @media(max-width:720px){.admin-operation-form{width:100%}.admin-operation-form select,.admin-operation-form input{flex:1;min-width:0}}
+
+/* Policy and legal information pages */
+.policy-content{max-width:900px;display:block}
+.policy-prose{line-height:1.9}
+.policy-prose h1{font-size:30px;color:var(--navy);margin:8px 0 20px}
+.policy-prose h2{font-size:18px;color:var(--navy);margin:26px 0 8px}
+.policy-prose p,.policy-prose li{font-size:14px;color:#526177}
+.policy-prose ul{padding-right:22px}
+.policy-notice{background:#fff8e9;border:1px solid #f2e4c6;color:#805d20!important;padding:12px 15px;border-radius:12px;font-size:12px!important}
+.policy-updated{border-top:1px solid var(--line);padding-top:16px;margin-top:30px;font-size:11px!important;color:#8290a3!important}
+.footer-links{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin:12px 0}
+.footer-links a{font-size:12px;color:#b9c8dc}
+.footer-links a:hover{color:#fff;text-decoration:underline}
+@media(max-width:600px){.policy-prose{padding:20px}.policy-prose h1{font-size:24px}.policy-prose p,.policy-prose li{font-size:13px}.footer-links{gap:12px}}
