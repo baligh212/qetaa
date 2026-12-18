@@ -344,3 +344,11 @@ button{cursor:pointer}
 .category-page .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:760px){.home-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.home-category-card{min-height:166px;padding:18px 10px}.home-category-card .category-text strong{font-size:13px}.home-category-card .category-text small{font-size:10px}.category-page .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.category-page{padding:22px 15px 48px}.category-page-title h1{font-size:21px}}
 @media(max-width:420px){.category-page .product-grid{grid-template-columns:1fr}.home-category-grid{gap:10px}}
+
+
+/* Category listing: price and stock summary */
+.category-product-meta{display:flex;flex-direction:column;gap:7px;margin:12px 0 14px;padding:10px 12px;border:1px solid #e5edf5;border-radius:12px;background:#f7faff}
+.category-price-list{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center}
+.category-price-list span{font-size:12px;color:#1e3553;font-weight:700}
+.category-price-list b{color:#1672c4;font-size:11px}
+.category-product-meta>small{color:#63758b;font-size:11px}
