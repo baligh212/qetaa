@@ -2,7 +2,7 @@ name: Build QETAA Android APK
 
 on:
   push:
-    branches: [android-apk]
+    branches: [main, android-apk]
     paths:
       - "android/**"
       - ".github/workflows/android-apk.yml"
