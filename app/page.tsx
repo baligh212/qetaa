@@ -16,12 +16,26 @@ type CatalogProduct = {
 };
 
 const categories = [
-  { id: "automotive" as const, title: "قطع غيار السيارات", subtitle: "ابحث حسب المركبة أو رقم القطعة", icon: "🚘" },
-  { id: "phones" as const, title: "قطع غيار الهواتف", subtitle: "ابحث حسب الشركة والطراز", icon: "📱" },
-  { id: "equipment" as const, title: "قطع المعدات والآلات", subtitle: "المعدات الصناعية والهيدروليك والنيوماتيك", icon: "🏭" },
-  { id: "engineering" as const, title: "الأجهزة والأدوات الهندسية", subtitle: "أجهزة القياس والفحص والمختبرات", icon: "📐" },
-  { id: "surplus" as const, title: "قطع مستعملة وفائضة", subtitle: "مستعمل وجديد غير مستخدم وفائض المشاريع", icon: "♻️" },
+  { id: "automotive" as const, title: "قطع غيار السيارات", subtitle: "ابحث حسب المركبة أو رقم القطعة", icon: "automotive" },
+  { id: "phones" as const, title: "قطع غيار الهواتف", subtitle: "ابحث حسب الشركة والطراز", icon: "phones" },
+  { id: "equipment" as const, title: "قطع المعدات والآلات", subtitle: "المعدات الصناعية والهيدروليك والنيوماتيك", icon: "equipment" },
+  { id: "engineering" as const, title: "الأجهزة والأدوات الهندسية", subtitle: "أجهزة القياس والفحص والمختبرات", icon: "engineering" },
+  { id: "surplus" as const, title: "قطع مستعملة وفائضة", subtitle: "مستعمل وجديد غير مستخدم وفائض المشاريع", icon: "surplus" },
 ];
+
+
+function CategoryGlyph({ kind }: { kind: Exclude<Category, "all"> }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true" {...common}>
+      {kind === "automotive" && <g><path d="M9 28h30l-3-10a4 4 0 0 0-4-3H16a4 4 0 0 0-4 3L9 28Z"/><path d="M7 28v8h5v-4h24v4h5v-8M13 23h22"/><circle cx="16" cy="29" r="2"/><circle cx="32" cy="29" r="2"/></g>}
+      {kind === "phones" && <g><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M20 10h8M21 37h6"/><circle cx="24" cy="33" r="1"/></g>}
+      {kind === "equipment" && <g><path d="M7 15h34v24H7zM13 15V9h22v6M13 39v4m22-4v4M18 23h12M18 29h12"/><circle cx="24" cy="34" r="2"/></g>}
+      {kind === "engineering" && <g><path d="m10 36 22-25 7 6-22 25-7-6Z"/><path d="m28 15 5 4M24 20l3 3M20 25l5 4M16 30l3 3M12 35l3 3M8 9h12M8 9v12"/></g>}
+      {kind === "surplus" && <g><path d="M18 10h12l-3-4M30 10l-3 5M35 20l6 10-5 1M41 30H28M30 38H18l3 4M18 38l3-5M13 28 7 18l5-2M7 18h13M18 10l6 10m11 0-6 10M18 38l6-10"/></g>}
+    </svg>
+  );
+}
 
 export default function HomePage() {
   const [category, setCategory] = useState<Category>("all");
@@ -54,7 +68,7 @@ export default function HomePage() {
             const name = row.title_ar || row.title_en || "قطعة غيار";
             const type = row.brand || row.sku || row.categories.name_ar;
             const detail = row.description || (row.condition === "used" ? "قطعة مستعملة" : row.condition === "refurbished" ? "قطعة مجددة" : "قطعة جديدة");
-            const icon = scope === "automotive" ? "⚙️" : scope === "phones" ? "📱" : scope === "equipment" ? "🏭" : scope === "engineering" ? "📐" : "♻️";
+            const icon = scope;
             return [{ id: row.id, name, category: scope as Exclude<Category, "all">, type, detail, icon, searchable: [name, row.title_en, row.brand, row.sku, row.description, row.categories.name_ar].filter(Boolean).join(" ").toLocaleLowerCase("ar") }];
           }));
         }
@@ -150,7 +164,7 @@ export default function HomePage() {
         <div className="category-grid">
           {categories.map((item) => (
             <button className="category-card" key={item.id} onClick={() => { setCategory(item.id); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>
-              <span className="category-icon">{item.icon}</span>
+              <span className={`category-icon ${item.id}`}><CategoryGlyph kind={item.id} /></span>
               <span className="category-text"><strong>{item.title}</strong><small>{item.subtitle}</small></span>
               <span className="category-arrow">←</span>
             </button>
@@ -170,7 +184,7 @@ export default function HomePage() {
         <div className="product-grid">
           {filteredProducts.length ? filteredProducts.map((product) => (
             <article className="product-card" key={product.id}>
-              <div className={`product-visual ${product.category}`}><span>{product.icon}</span><small>{product.type}</small></div>
+              <div className={`product-visual ${product.category}`}><CategoryGlyph kind={product.category} /><small>{product.type}</small></div>
               <div className="product-info"><span className="product-type">{product.type}</span><h3>{product.name}</h3><p>{product.detail}</p><a className="account-home" href={`/product/${product.id}`}>عرض التفاصيل <span>←</span></a></div>
             </article>
           )) : <div className="empty-state">{loadingProducts ? "جارٍ تحميل المنتجات..." : catalogError ? "تعذر الاتصال بالكتالوج. يرجى المحاولة لاحقاً." : "لا توجد منتجات منشورة حالياً في هذا القسم. أرسل طلب توفير وسنساعدك في العثور على القطعة."}</div>}
