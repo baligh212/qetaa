@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
         root.addView(webView, new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(-1, dp(3));
         root.addView(progressBar, progressParams);
+        root.setFitsSystemWindows(true);
         setContentView(root);
 
         WebSettings settings = webView.getSettings();
