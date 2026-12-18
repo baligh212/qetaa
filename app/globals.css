@@ -138,3 +138,47 @@ button{cursor:pointer}
 .request-feedback.success{background:#ecfdf3;color:#167343;border:1px solid #b9ebcb}
 .request-feedback.error{background:#fff3f1;color:#a43b2d;border:1px solid #f2c7c0}
 @media(max-width:760px){.account-header{margin-bottom:20px}.account-content{grid-template-columns:1fr}.account-card{position:static}.request-form-card{padding:22px}.sourcing-form-grid{grid-template-columns:1fr}}
+
+
+/* Seller onboarding and dashboard */
+.seller-shell{min-height:100vh;padding:28px 24px 70px;background:var(--surface)}
+.seller-header{max-width:1100px;margin:0 auto 34px;display:flex;align-items:center;justify-content:space-between}
+.seller-header>a:last-child{font-size:13px;color:var(--blue);font-weight:700}
+.seller-header-actions{display:flex;align-items:center;gap:16px}
+.seller-header-actions>a{font-size:13px;color:var(--blue);font-weight:700}
+.seller-header-actions form{margin:0}
+.seller-header-actions button{border:1px solid #dbe4ef;background:#fff;color:var(--navy);border-radius:10px;padding:9px 14px;font:inherit;font-size:12px;font-weight:700}
+.seller-content{max-width:1000px;margin:0 auto;display:grid;gap:18px}
+.seller-register-content{max-width:760px}
+.seller-welcome{padding:20px 4px 8px}
+.seller-welcome h1,.seller-panel h1{font-size:32px;color:var(--navy);margin:7px 0}
+.seller-welcome p,.seller-panel>p,.seller-profile-panel p{font-size:13px;color:var(--muted);margin:0}
+.seller-panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 16px 45px #152b4808}
+.seller-panel h2{font-size:23px;color:var(--navy);margin:7px 0 10px}
+.seller-panel h1{font-size:28px}
+.seller-primary-link{display:inline-block;margin-top:22px;background:var(--blue);color:white;border-radius:11px;padding:12px 18px;font-size:13px;font-weight:700}
+.seller-status{display:inline-flex;align-items:center;border-radius:30px;padding:6px 11px;font-size:11px;font-weight:700;white-space:nowrap}
+.seller-status.pending{background:#fff6e5;color:#94621a;border:1px solid #f1dfb8}
+.seller-status.approved{background:#eaf8ef;color:#167343;border:1px solid #b9ebcb}
+.seller-status.rejected{background:#fff0ee;color:#a43b2d;border:1px solid #f2c7c0}
+.seller-profile-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:14px}
+.seller-profile-heading h2{margin:5px 0 0}
+.seller-feedback{padding:12px 14px;border-radius:11px;font-size:12px;margin:0}
+.seller-feedback.success{background:#ecfdf3;color:#167343;border:1px solid #b9ebcb}
+.seller-feedback.error{background:#fff3f1;color:#a43b2d;border:1px solid #f2c7c0}
+.seller-form{display:grid;gap:15px;margin-top:22px}
+.seller-form label{display:grid;gap:7px;color:var(--navy);font-size:12px;font-weight:700}
+.seller-form input,.seller-form select,.seller-form textarea{width:100%;border:1px solid #dbe4ef;border-radius:11px;padding:12px 13px;font:inherit;font-size:13px;color:var(--navy);background:#fff;outline:none}
+.seller-form input:focus,.seller-form select:focus,.seller-form textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2477d51a}
+.seller-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.seller-privacy-note{font-size:11px;color:var(--muted);margin:18px 0 0}
+.seller-empty{background:#f7f9fc;border:1px dashed #cbd5e1;border-radius:12px;padding:18px;color:var(--muted);font-size:12px}
+.seller-product-list{display:grid;gap:10px;margin-top:18px}
+.seller-product-row{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--line);border-radius:13px;padding:14px}
+.seller-product-row>div:first-child{display:grid;gap:4px}
+.seller-product-row strong{font-size:13px;color:var(--navy)}
+.seller-product-row small{font-size:10px;color:var(--muted)}
+.seller-product-actions{display:flex;align-items:center;gap:9px}
+.seller-product-actions form{margin:0}
+.seller-archive{border:1px solid #dbe4ef;background:#fff;border-radius:9px;padding:6px 10px;color:#64748b;font:inherit;font-size:11px}
+@media(max-width:650px){.seller-shell{padding:18px 14px 50px}.seller-header{margin-bottom:24px}.seller-panel{padding:21px}.seller-form-grid{grid-template-columns:1fr}.seller-profile-heading{align-items:flex-start;flex-direction:column}.seller-product-row{align-items:flex-start;flex-direction:column}.seller-product-actions{width:100%;justify-content:space-between}}
