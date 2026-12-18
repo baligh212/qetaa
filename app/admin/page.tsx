@@ -120,7 +120,7 @@ export default async function AdminPage({ searchParams }: Props) {
                 return <article className="seller-product-row admin-review-row admin-request-row" key={request.id}>
                   <div className="admin-request-details">
                     <strong>{request.part_name}</strong>
-                    <small>{request.scope === "automotive" ? "سيارات" : "هواتف"} · {request.part_number || "بدون رقم قطعة"} · {request.city}</small>
+                    <small>{({ automotive: "سيارات", phones: "هواتف", equipment: "معدات وآلات", engineering: "أجهزة وأدوات هندسية", surplus: "مستعمل وفائض" } as Record<string, string>)[request.scope] || "عام"} · {request.part_number || "بدون رقم قطعة"} · {request.city}</small>
                     {fitment && <small>{fitment}</small>}
                     {request.description && <small>{request.description}</small>}
                     <small>الحالة: {requestStatus[request.status] || request.status} · {new Date(request.created_at).toLocaleDateString("ar")}</small>
@@ -168,7 +168,7 @@ export default async function AdminPage({ searchParams }: Props) {
           {categoriesResult.error ? <p className="seller-feedback error">تعذر تحميل الأقسام.</p> :
             <div className="admin-category-grid">
               {(categoriesResult.data ?? []).map((category) => <article className="admin-category-row" key={category.id}>
-                <div><strong>{category.name_ar}</strong><small>{category.scope === "automotive" ? "قطع السيارات" : "قطع الهواتف"} · ترتيب {category.sort_order}</small></div>
+                <div><strong>{category.name_ar}</strong><small>{({ automotive: "قطع السيارات", phones: "قطع الهواتف", equipment: "المعدات والآلات", engineering: "الأجهزة والأدوات الهندسية", surplus: "المستعمل والفائض", general: "عام" } as Record<string, string>)[category.scope] || "عام"} · ترتيب {category.sort_order}</small></div>
                 <form action={toggleCategory}>
                   <input type="hidden" name="category_id" value={category.id}/>
                   <input type="hidden" name="is_active" value={String(!category.is_active)}/>
