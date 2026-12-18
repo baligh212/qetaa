@@ -1,20 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createClient } from "@/src/lib/supabase/client";
 
 type Category = "all" | "cars" | "phones";
 
 type CatalogProduct = {
-  id: number;
+  id: string;
   name: string;
   category: "cars" | "phones";
   type: string;
   detail: string;
   icon: string;
+  searchable: string;
 };
-
-// Production catalog is intentionally empty until approved, real products are added.
-const products: CatalogProduct[] = [];
 
 const categories = [
   { id: "cars" as const, title: "قطع غيار السيارات", subtitle: "ابحث حسب المركبة أو رقم القطعة", icon: "🚘" },
@@ -24,6 +23,46 @@ const categories = [
 export default function HomePage() {
   const [category, setCategory] = useState<Category>("all");
   const [query, setQuery] = useState("");
+  const [products, setProducts] = useState<CatalogProduct[]>([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [catalogError, setCatalogError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadProducts = async () => {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from("products")
+          .select("id,title_ar,title_en,description,brand,sku,condition,categories!inner(name_ar,scope)")
+          .eq("status", "active")
+          .order("created_at", { ascending: false })
+          .limit(48);
+        if (error) throw error;
+        const rows = (data ?? []) as unknown as Array<{
+          id: string; title_ar: string; title_en: string | null; description: string | null;
+          brand: string | null; sku: string | null; condition: string;
+          categories: { name_ar: string; scope: string };
+        }>;
+        if (!cancelled) {
+          setProducts(rows.flatMap((row) => {
+            const scope = row.categories.scope;
+            if (scope !== "automotive" && scope !== "phones") return [];
+            const name = row.title_ar || row.title_en || "قطعة غيار";
+            const type = row.brand || row.sku || row.categories.name_ar;
+            const detail = row.description || (row.condition === "used" ? "قطعة مستعملة" : row.condition === "refurbished" ? "قطعة مجددة" : "قطعة جديدة");
+            return [{ id: row.id, name, category: scope === "automotive" ? "cars" : "phones", type, detail, icon: scope === "automotive" ? "⚙️" : "📱", searchable: [name, row.title_en, row.brand, row.sku, row.description, row.categories.name_ar].filter(Boolean).join(" ").toLocaleLowerCase("ar") }];
+          }));
+        }
+      } catch {
+        if (!cancelled) setCatalogError(true);
+      } finally {
+        if (!cancelled) setLoadingProducts(false);
+      }
+    };
+    void loadProducts();
+    return () => { cancelled = true; };
+  }, []);
 
   const filteredProducts = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase("ar");
@@ -31,8 +70,7 @@ export default function HomePage() {
       const matchesCategory = category === "all" || product.category === category;
       const matchesQuery =
         !normalized ||
-        product.name.toLocaleLowerCase("ar").includes(normalized) ||
-        product.type.toLocaleLowerCase("ar").includes(normalized);
+        product.searchable.includes(normalized);
       return matchesCategory && matchesQuery;
     });
   }, [category, query]);
@@ -125,14 +163,14 @@ export default function HomePage() {
             <button className={category === "phones" ? "active" : ""} onClick={() => setCategory("phones")}>الهواتف</button>
           </div>
         </div>
-        <p className="demo-note">لا توجد منتجات منشورة حالياً. يمكنك إرسال طلب توفير للقطعة التي تبحث عنها.</p>
+        <p className="demo-note">{catalogError ? "تعذر تحميل الكتالوج حالياً. حاول تحديث الصفحة لاحقاً." : loadingProducts ? "جارٍ تحميل المنتجات المنشورة..." : products.length ? `يعرض الكتالوج ${filteredProducts.length} من المنتجات المنشورة.` : "لا توجد منتجات منشورة حالياً. يمكنك إرسال طلب توفير للقطعة التي تبحث عنها."}</p>
         <div className="product-grid">
           {filteredProducts.length ? filteredProducts.map((product) => (
             <article className="product-card" key={product.id}>
               <div className={`product-visual ${product.category}`}><span>{product.icon}</span><small>{product.type}</small></div>
               <div className="product-info"><span className="product-type">{product.type}</span><h3>{product.name}</h3><p>{product.detail}</p><button onClick={() => setQuery(product.name)}>اعرف المزيد <span>←</span></button></div>
             </article>
-          )) : <div className="empty-state">لا توجد منتجات منشورة حالياً في هذا القسم. أرسل طلب توفير وسنساعدك في العثور على القطعة.</div>}
+          )) : <div className="empty-state">{loadingProducts ? "جارٍ تحميل المنتجات..." : catalogError ? "تعذر الاتصال بالكتالوج. يرجى المحاولة لاحقاً." : "لا توجد منتجات منشورة حالياً في هذا القسم. أرسل طلب توفير وسنساعدك في العثور على القطعة."}</div>}
         </div>
       </section>
 
