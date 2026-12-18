@@ -24,6 +24,8 @@ export default function AuthPage() {
     setMessage("");
 
     try {
+      const requestedNext = new URLSearchParams(window.location.search).get("next");
+      const destination = requestedNext?.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/account";
       const supabase = createClient();
       if (mode === "signup") {
         const { data, error: authError } = await supabase.auth.signUp({
@@ -31,12 +33,12 @@ export default function AuthPage() {
           password,
           options: {
             data: { display_name: displayName.trim() },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/account`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
           },
         });
         if (authError) throw authError;
         if (data.session) {
-          router.replace("/account");
+          router.replace(destination);
           router.refresh();
         } else {
           setMessage("تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد التسجيل قبل تسجيل الدخول.");
@@ -47,7 +49,7 @@ export default function AuthPage() {
           password,
         });
         if (authError) throw authError;
-        router.replace("/account");
+        router.replace(destination);
         router.refresh();
       }
     } catch (cause) {
