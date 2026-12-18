@@ -44,7 +44,7 @@ export async function submitSourcingRequest(formData: FormData) {
     scope,
     part_name: partName,
     part_number: partNumber,
-    description,
+    description: requestDescription,
     city,
     vehicle_make: scope === "automotive" ? vehicleMake : null,
     vehicle_model: scope === "automotive" ? vehicleModel : null,
