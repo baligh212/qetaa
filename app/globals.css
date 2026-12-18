@@ -218,3 +218,11 @@ button{cursor:pointer}
 .customer-quote-item{display:grid;gap:3px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
 .customer-quote-item span{font-size:13px;font-weight:700}
 .customer-quote-item small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+
+
+/* Admin operations forms */
+.admin-operation-form{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.admin-operation-form select,.admin-operation-form input{min-width:110px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+.admin-operation-form label{display:grid;gap:4px;font-size:11px;color:var(--muted)}
+.admin-operation-form button{white-space:nowrap}
+@media(max-width:720px){.admin-operation-form{width:100%}.admin-operation-form select,.admin-operation-form input{flex:1;min-width:0}}
