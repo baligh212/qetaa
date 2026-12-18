@@ -700,6 +700,10 @@ export type Database = {
         Args: { p_items: Json; p_currency_code: string; p_shipping_address: Json; p_customer_note?: string | null }
         Returns: string
       }
+      admin_update_order_status: {
+        Args: { p_order_id: string; p_new_status: string }
+        Returns: undefined
+      }
       is_platform_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean
