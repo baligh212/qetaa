@@ -5,7 +5,7 @@ A lightweight Android application for the QETAA spare-parts marketplace.
 ## App details
 
 - Application ID: `com.qetaa.app`
-- Version: `1.0.1`
+- Version: `1.0.2` (versionCode 3)
 - Minimum Android: 6.0 (API 23)
 - Target Android: API 35
 - Production web app: https://qetaa-web-production.up.railway.app
@@ -38,7 +38,7 @@ APK output:
 
 ## Automated build
 
-GitHub Actions builds the APK when Android files change on the `android-apk` branch, or when the workflow is manually started. Download the generated APK from the workflow run's Artifacts section.
+GitHub Actions builds the APK when Android files change on the `android-apk` branch, or when the workflow is manually started. Download the generated APK from the workflow run's Artifacts section. The workflow artifact is named `qetaa-android-debug-apk` and is retained for 30 days.
 
 The workflow creates a debug-signed APK for testing and direct installation. A Google Play release requires a separately managed release signing key, store listing, privacy disclosures, and release validation. Never commit signing credentials to the repository.
 
