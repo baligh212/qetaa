@@ -69,3 +69,27 @@ export async function submitSourcingRequest(formData: FormData) {
   revalidatePath("/account");
   redirect("/account?request=submitted#request-form");
 }
+
+
+export async function acceptSourcingQuote(formData: FormData) {
+  const quoteId = clean(formData.get("quote_id"), 36);
+  if (!/^[0-9a-f-]{36}$/i.test(quoteId)) {
+    redirect("/account?quote=invalid#sourcing-requests");
+  }
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth?next=/account");
+
+  const { error } = await supabase.rpc("accept_sourcing_quote", { p_quote_id: quoteId });
+  if (error) {
+    const code = error.message.includes("quote_unavailable") ? "unavailable" :
+      error.message.includes("quote_not_found") ? "invalid" : "error";
+    redirect(`/account?quote=${code}#sourcing-requests`);
+  }
+
+  revalidatePath("/account");
+  revalidatePath("/seller");
+  revalidatePath("/admin");
+  redirect("/account?quote=accepted#sourcing-requests");
+}
