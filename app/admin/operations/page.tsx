@@ -28,7 +28,7 @@ export default async function AdminOperationsPage({ searchParams }: Props) {
 
   const [{ notice, error }, ordersResult, productsResult, stockResult, pricesResult] = await Promise.all([
     searchParams,
-    supabase.from("orders").select("id,status,currency_code,subtotal,delivery_fee,total,shipping_address,customer_note,created_at").order("created_at", { ascending: false }).limit(100),
+    supabase.from("orders").select("id,status,currency_code,subtotal,delivery_fee,total,shipping_address,customer_note,created_at").order("created_at", { ascending: false }).limit(1000),
     supabase.from("products").select("id,title_ar,sku,status").order("title_ar").limit(500),
     supabase.from("inventory_levels").select("id,product_id,location_code,quantity,reserved_quantity,updated_at").order("updated_at", { ascending: false }).limit(500),
     supabase.from("product_prices").select("id,product_id,currency_code,amount,is_active,created_at").order("created_at", { ascending: false }).limit(500),
@@ -41,6 +41,20 @@ export default async function AdminOperationsPage({ searchParams }: Props) {
   const itemsByOrder = new Map<string, typeof orderItems>(orderIds.map((id) => [id, (orderItems ?? []).filter((item) => item.order_id === id)]));
   const productById = new Map((productsResult.data ?? []).map((product) => [product.id, product]));
   const stockByKey = new Map((stockResult.data ?? []).map((stock) => [`${stock.product_id}:${stock.location_code}`, stock]));
+  const orderRows = ordersResult.data ?? [];
+  const completedSales = new Map<string, number>();
+  const orderStatusCounts = new Map<string, number>();
+  for (const order of orderRows) {
+    orderStatusCounts.set(order.status, (orderStatusCounts.get(order.status) ?? 0) + 1);
+    if (order.status === "delivered") {
+      completedSales.set(order.currency_code, (completedSales.get(order.currency_code) ?? 0) + Number(order.total));
+    }
+  }
+  const topProducts = new Map<string, number>();
+  for (const item of orderItems ?? []) {
+    topProducts.set(item.product_title_snapshot, (topProducts.get(item.product_title_snapshot) ?? 0) + Number(item.quantity));
+  }
+  const topProductRows = [...topProducts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   return (
     <main className="seller-shell">
@@ -62,6 +76,31 @@ export default async function AdminOperationsPage({ searchParams }: Props) {
           <article><strong>{productsResult.data?.length ?? 0}</strong><span>منتجات في النظام</span></article>
           <article><strong>{stockResult.data?.length ?? 0}</strong><span>سجلات مخزون</span></article>
           <article><strong>{pricesResult.data?.length ?? 0}</strong><span>أسعار حسب العملة</span></article>
+        </section>
+
+        <section className="seller-panel">
+          <span className="section-kicker">تقارير الأداء</span><h2>ملخص المبيعات والطلبات</h2>
+          <p className="seller-privacy-note">الأرقام التالية محسوبة من آخر {orderRows.length.toLocaleString("en-US")} طلب محمّل. تُعرض المبيعات المكتملة فقط بحسب العملة، دون دمج عملات مختلفة.</p>
+          <div className="admin-report-grid">
+            <div className="admin-report-card">
+              <h3>المبيعات المكتملة</h3>
+              {completedSales.size ? [...completedSales.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([currency, amount]) => (
+                <div className="admin-report-row" key={currency}><span>{currency}</span><strong>{amount.toLocaleString("en-US", { maximumFractionDigits: 2 })}</strong></div>
+              )) : <p className="seller-empty">لا توجد طلبات مكتملة ضمن الفترة المحمّلة.</p>}
+            </div>
+            <div className="admin-report-card">
+              <h3>حالات الطلبات</h3>
+              {statusLabels && Object.entries(statusLabels).map(([status, label]) => (
+                <div className="admin-report-row" key={status}><span>{label}</span><strong>{(orderStatusCounts.get(status) ?? 0).toLocaleString("en-US")}</strong></div>
+              ))}
+            </div>
+            <div className="admin-report-card">
+              <h3>المنتجات الأكثر طلباً</h3>
+              {topProductRows.length ? topProductRows.map(([name, quantity]) => (
+                <div className="admin-report-row" key={name}><span>{name}</span><strong>{quantity.toLocaleString("en-US")} قطعة</strong></div>
+              )) : <p className="seller-empty">لا توجد تفاصيل مبيعات كافية بعد.</p>}
+            </div>
+          </div>
         </section>
 
         <section className="seller-panel">
