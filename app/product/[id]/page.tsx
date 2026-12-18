@@ -22,7 +22,7 @@ export default async function ProductDetailsPage({ params }: Props) {
 
   const supabase = await createClient();
   const { data: product } = await supabase.from("products")
-    .select("id,title_ar,title_en,description,brand,sku,condition,seller_id,categories(name_ar,scope)")
+    .select("id,title_ar,title_en,description,brand,sku,condition,image_url,is_demo,seller_id,categories(name_ar,scope)")
     .eq("id", id).eq("status", "active").maybeSingle();
   if (!product) notFound();
 
@@ -53,8 +53,9 @@ export default async function ProductDetailsPage({ params }: Props) {
         <div className="product-detail-breadcrumb"><Link href="/">الرئيسية</Link><span>←</span><span>{category?.name_ar ?? "قطع غيار"}</span></div>
         <section className="product-detail-card">
           <div className={`product-detail-visual ${categoryScope}`}>
-            <span>{isCar ? "⚙️" : isPhone ? "📱" : categoryScope === "equipment" ? "🏭" : categoryScope === "engineering" ? "📐" : "♻️"}</span>
+            {product.image_url ? <img src={product.image_url} alt={product.title_ar} /> : <span>{isCar ? "⚙️" : isPhone ? "📱" : categoryScope === "equipment" ? "🏭" : categoryScope === "engineering" ? "📐" : "♻️"}</span>}
             <small>{categoryTitle}</small>
+            {product.is_demo && <span className="demo-product-badge">بيانات تجريبية — قابلة للتعديل</span>}
           </div>
           <div className="product-detail-main">
             <span className="section-kicker">{categoryTitle}</span>
