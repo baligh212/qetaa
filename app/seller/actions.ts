@@ -51,8 +51,23 @@ export async function createSellerProduct(formData: FormData) {
   const description = value(formData, "description", 1200) || null;
   const condition = value(formData, "condition", 20);
   const categoryId = value(formData, "category_id", 64);
+  const priceInputs = [
+    { currency_code: "YER", raw: value(formData, "price_yer", 32) },
+    { currency_code: "USD", raw: value(formData, "price_usd", 32) },
+    { currency_code: "SAR", raw: value(formData, "price_sar", 32) },
+  ];
+  const prices = priceInputs.filter((item) => item.raw !== "").map((item) => ({
+    currency_code: item.currency_code,
+    amount: Number(item.raw),
+    is_active: true,
+  }));
+  const quantityRaw = value(formData, "quantity", 12) || "0";
+  const quantity = Number(quantityRaw);
 
-  if (title.length < 2 || !["new", "used", "refurbished"].includes(condition) || !/^[0-9a-f-]{36}$/i.test(categoryId)) {
+  if (title.length < 2 || !["new", "used", "refurbished"].includes(condition) ||
+      !/^[0-9a-f-]{36}$/i.test(categoryId) ||
+      prices.some((item) => !Number.isFinite(item.amount) || item.amount <= 0 || item.amount > 999999999) ||
+      !Number.isInteger(quantity) || quantity < 0 || quantity > 1000000) {
     redirect("/seller?product=invalid#seller-products");
   }
 
@@ -72,7 +87,7 @@ export async function createSellerProduct(formData: FormData) {
 
   if (!category) redirect("/seller?product=invalid#seller-products");
 
-  const { error } = await supabase.from("products").insert({
+  const { data: createdProduct, error } = await supabase.from("products").insert({
     seller_id: seller.id,
     created_by: user.id,
     category_id: category.id,
@@ -82,9 +97,31 @@ export async function createSellerProduct(formData: FormData) {
     description,
     condition,
     status: "pending_review",
-  });
+  }).select("id").single();
 
-  if (error) redirect("/seller?product=error#seller-products");
+  if (error || !createdProduct) redirect("/seller?product=error#seller-products");
+
+  // Save currency-specific prices and stock while the product remains pending review.
+  if (prices.length) {
+    const { error: priceError } = await supabase.from("product_prices").insert(
+      prices.map((price) => ({ ...price, product_id: createdProduct.id }))
+    );
+    if (priceError) {
+      await supabase.from("products").update({ status: "draft" }).eq("id", createdProduct.id).eq("created_by", user.id);
+      redirect("/seller?product=error#seller-products");
+    }
+  }
+
+  const { error: stockError } = await supabase.from("inventory_levels").insert({
+    product_id: createdProduct.id,
+    location_code: "default",
+    quantity,
+    reserved_quantity: 0,
+  });
+  if (stockError) {
+    await supabase.from("products").update({ status: "draft" }).eq("id", createdProduct.id).eq("created_by", user.id);
+    redirect("/seller?product=error#seller-products");
+  }
   revalidatePath("/seller");
   revalidatePath("/");
   redirect("/seller?product=submitted#seller-products");
