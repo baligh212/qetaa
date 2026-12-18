@@ -55,3 +55,32 @@ export async function reviewProduct(formData: FormData) {
   revalidatePath("/");
   redirect("/admin?notice=product-updated");
 }
+
+
+export async function updateSourcingRequest(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = formData.get("request_id");
+  const status = formData.get("status");
+  const allowed = ["reviewing", "quoted", "accepted", "unavailable", "closed"];
+  if (!validId(id) || !allowed.includes(String(status))) redirect("/admin?error=invalid");
+  const { error } = await supabase.from("sourcing_requests")
+    .update({ status: String(status), updated_at: new Date().toISOString() })
+    .eq("id", String(id));
+  if (error) redirect("/admin?error=save");
+  revalidatePath("/admin");
+  redirect("/admin?notice=request-updated");
+}
+
+export async function toggleCategory(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = formData.get("category_id");
+  const active = formData.get("is_active");
+  if (!validId(id) || !["true", "false"].includes(String(active))) redirect("/admin?error=invalid");
+  const { error } = await supabase.from("categories")
+    .update({ is_active: active === "true" })
+    .eq("id", String(id));
+  if (error) redirect("/admin?error=save");
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect("/admin?notice=category-updated");
+}
