@@ -31,7 +31,7 @@ export default async function AdminPage({ searchParams }: Props) {
   const { data: isAdmin } = await supabase.rpc("is_platform_admin");
   if (!isAdmin) redirect("/account?notice=forbidden");
 
-  const [{ notice, error }, sellersResult, productsResult, requestsResult, categoriesResult] = await Promise.all([
+  const [{ notice, error }, sellersResult, productsResult, requestsResult, quotesResult, categoriesResult] = await Promise.all([
     searchParams,
     supabase.from("seller_profiles")
       .select("id,display_name,city,contact_phone,status,created_at")
@@ -42,6 +42,9 @@ export default async function AdminPage({ searchParams }: Props) {
     supabase.from("sourcing_requests")
       .select("id,part_name,part_number,description,scope,vehicle_make,vehicle_model,vehicle_year,vehicle_engine,phone_manufacturer,phone_model,city,status,created_at,category_id")
       .in("status", ["submitted", "reviewing", "quoted"]).order("created_at", { ascending: true }).limit(100),
+    supabase.from("sourcing_quotes")
+      .select("id,request_id,seller_id,product_id,amount,currency_code,quantity_available,notes,valid_until,status,created_at")
+      .order("created_at", { ascending: false }).limit(100),
     supabase.from("categories")
       .select("id,name_ar,scope,is_active,sort_order").order("sort_order", { ascending: true }),
   ]);
@@ -64,6 +67,18 @@ export default async function AdminPage({ searchParams }: Props) {
     : { data: [] };
   const contactByRequest = new Map((requestContacts ?? []).map((contact) => [contact.request_id, contact]));
 
+  const quoteSellerIds = [...new Set((quotesResult.data ?? []).map((quote) => quote.seller_id))];
+  const quoteRequestIds = [...new Set((quotesResult.data ?? []).map((quote) => quote.request_id))];
+  const quoteProductIds = [...new Set((quotesResult.data ?? []).map((quote) => quote.product_id).filter(Boolean))] as string[];
+  const [{ data: quoteSellers }, { data: quoteRequests }, { data: quoteProducts }] = await Promise.all([
+    quoteSellerIds.length ? supabase.from("seller_profiles").select("id,display_name").in("id", quoteSellerIds) : Promise.resolve({ data: [] }),
+    quoteRequestIds.length ? supabase.from("sourcing_requests").select("id,part_name,part_number,city").in("id", quoteRequestIds) : Promise.resolve({ data: [] }),
+    quoteProductIds.length ? supabase.from("products").select("id,title_ar").in("id", quoteProductIds) : Promise.resolve({ data: [] }),
+  ]);
+  const quoteSellerById = new Map((quoteSellers ?? []).map((seller) => [seller.id, seller]));
+  const quoteRequestById = new Map((quoteRequests ?? []).map((request) => [request.id, request]));
+  const quoteProductById = new Map((quoteProducts ?? []).map((product) => [product.id, product]));
+
   const pendingSellers = sellersResult.data?.length ?? 0;
   const pendingProducts = productsResult.data?.length ?? 0;
   const openRequests = requestsResult.data?.length ?? 0;
@@ -85,6 +100,7 @@ export default async function AdminPage({ searchParams }: Props) {
           <article><strong>{pendingSellers}</strong><span>بائعون بانتظار الاعتماد</span></article>
           <article><strong>{pendingProducts}</strong><span>منتجات بانتظار المراجعة</span></article>
           <article><strong>{openRequests}</strong><span>طلبات توفير مفتوحة</span></article>
+          <article><strong>{quotesResult.data?.length ?? 0}</strong><span>عروض أسعار مسجلة</span></article>
           <article><strong>{activeCategories}/{categoriesResult.data?.length ?? 0}</strong><span>أقسام نشطة</span></article>
         </section>
         {notice && messages[notice] && <p className="seller-feedback success" role="status">{messages[notice]}</p>}
@@ -115,6 +131,31 @@ export default async function AdminPage({ searchParams }: Props) {
                     {request.status !== "quoted" && <form action={updateSourcingRequest}><input type="hidden" name="request_id" value={request.id}/><input type="hidden" name="status" value="quoted"/><button className="seller-primary-link" type="submit">تم توفير عرض</button></form>}
                     <form action={updateSourcingRequest}><input type="hidden" name="request_id" value={request.id}/><input type="hidden" name="status" value="unavailable"/><button className="seller-archive" type="submit">غير متوفر</button></form>
                     <form action={updateSourcingRequest}><input type="hidden" name="request_id" value={request.id}/><input type="hidden" name="status" value="closed"/><button className="seller-archive" type="submit">إغلاق</button></form>
+                  </div>
+                </article>;
+              })}
+            </div>}
+        </section>
+
+        <section className="seller-panel">
+          <span className="section-kicker">عروض الأسعار</span>
+          <h2>العروض المرتبطة بطلبات التوفير ({quotesResult.data?.length ?? 0})</h2>
+          {quotesResult.error ? <p className="seller-feedback error">تعذر تحميل عروض الأسعار.</p> :
+            !quotesResult.data?.length ? <p className="seller-empty">لا توجد عروض أسعار مسجلة حتى الآن.</p> :
+            <div className="seller-product-list">
+              {(quotesResult.data ?? []).map((quote) => {
+                const seller = quoteSellerById.get(quote.seller_id);
+                const request = quoteRequestById.get(quote.request_id);
+                const product = quote.product_id ? quoteProductById.get(quote.product_id) : null;
+                return <article className="seller-product-row admin-review-row" key={quote.id}>
+                  <div className="admin-request-details">
+                    <strong>{request?.part_name || "طلب غير متاح"}{request?.part_number ? ` · ${request.part_number}` : ""}</strong>
+                    <small>البائع: {seller?.display_name || "غير معروف"} · المدينة: {request?.city || "—"}</small>
+                    <small>السعر: {Number(quote.amount).toLocaleString("en-US")} {quote.currency_code} · الكمية المتاحة: {quote.quantity_available}</small>
+                    {product && <small>المنتج المرتبط: {product.title_ar}</small>}
+                    {quote.notes && <small>{quote.notes}</small>}
+                    <small>الحالة: {quote.status === "quoted" ? "عرض مقدم" : quote.status} · {quote.valid_until ? `صالح حتى ${new Date(quote.valid_until).toLocaleDateString("ar")}` : "دون تاريخ انتهاء"}</small>
+                    <small>{new Date(quote.created_at).toLocaleDateString("ar")}</small>
                   </div>
                 </article>;
               })}
