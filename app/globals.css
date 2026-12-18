@@ -279,3 +279,22 @@ button{cursor:pointer}
 .product-detail-panel li span{font-size:13px;font-weight:800}
 .product-detail-panel li small,.product-detail-panel p{font-size:12px;line-height:1.8;color:var(--muted)}
 @media(max-width:760px){.product-detail-shell{padding:16px 12px 50px}.product-detail-card{grid-template-columns:1fr;padding:16px;gap:18px}.product-detail-visual{min-height:210px}.product-detail-visual>span{font-size:72px}.product-detail-main h1{font-size:24px}.product-detail-lower{grid-template-columns:1fr}.product-detail-nav{gap:10px}.product-detail-nav a{font-size:11px}}
+
+
+/* QETAA category icon grid — consistent vector icon system */
+.category-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.category-card{min-height:205px;padding:20px 15px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:13px;text-align:center;border-radius:20px;background:linear-gradient(160deg,#fff 0%,#f9fbff 100%)}
+.category-icon{width:76px;height:76px;flex:0 0 76px;border-radius:22px;display:grid;place-items:center;color:#1267d5;background:linear-gradient(145deg,#e5f1ff,#f2f7ff);box-shadow:inset 0 0 0 1px #d9e9fb}
+.category-icon svg{width:39px;height:39px;filter:drop-shadow(0 3px 3px #1267d51a)}
+.category-icon.phones{color:#6556bd;background:linear-gradient(145deg,#eeeaff,#f7f5ff);box-shadow:inset 0 0 0 1px #e2dcff}
+.category-icon.equipment{color:#087e8b;background:linear-gradient(145deg,#e1f8f8,#f2fbfb);box-shadow:inset 0 0 0 1px #cceeee}
+.category-icon.engineering{color:#b7791f;background:linear-gradient(145deg,#fff2d9,#fffaf0);box-shadow:inset 0 0 0 1px #f5e4c4}
+.category-icon.surplus{color:#16835d;background:linear-gradient(145deg,#e3f7ed,#f3fbf6);box-shadow:inset 0 0 0 1px #ccebd9}
+.category-text{width:100%;flex:1;gap:6px}
+.category-text strong{font-size:14px;line-height:1.6}
+.category-text small{font-size:11px;line-height:1.6}
+.category-arrow{align-self:flex-end;margin-top:-5px}
+.category-card:hover .category-icon{transform:translateY(-3px) scale(1.04);transition:transform .2s ease}
+.product-visual>svg{width:54px;height:54px;filter:drop-shadow(0 8px 12px #102d4b18)}
+@media(max-width:900px){.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category-card{min-height:188px;padding:17px 10px}.category-icon{width:66px;height:66px;flex-basis:66px;border-radius:19px}.category-icon svg{width:35px;height:35px}.category-text strong{font-size:13px}.category-text small{font-size:10px}}
