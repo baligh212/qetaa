@@ -240,3 +240,42 @@ button{cursor:pointer}
 .footer-links a{font-size:12px;color:#b9c8dc}
 .footer-links a:hover{color:#fff;text-decoration:underline}
 @media(max-width:600px){.policy-prose{padding:20px}.policy-prose h1{font-size:24px}.policy-prose p,.policy-prose li{font-size:13px}.footer-links{gap:12px}}
+
+
+/* QETAA product detail and verified fitment */
+.product-detail-shell{min-height:100vh;background:var(--surface);padding:24px 22px 70px}
+.product-detail-header,.product-detail-content{max-width:1120px;margin-left:auto;margin-right:auto}
+.product-detail-header{margin-bottom:28px}
+.product-detail-nav{display:flex;gap:18px;align-items:center}
+.product-detail-nav a,.product-detail-breadcrumb a{font-size:13px;color:var(--blue);font-weight:700}
+.product-detail-content{display:grid;gap:18px}
+.product-detail-breadcrumb{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.product-detail-card{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:28px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 16px 45px #152b4808}
+.product-detail-visual{min-height:360px;border-radius:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(145deg,#eaf2fb,#dbeafe);color:#174b83}
+.product-detail-visual.phones{background:linear-gradient(145deg,#edf5ff,#d8f3fb)}
+.product-detail-visual>span{font-size:100px;filter:drop-shadow(0 15px 18px #102d4b22)}
+.product-detail-visual small{font-size:13px;font-weight:800}
+.product-detail-main h1{font-size:30px;color:var(--navy);margin:8px 0}
+.product-detail-english{font-size:13px;color:var(--muted);text-align:right}
+.product-detail-description{font-size:14px;line-height:1.9;color:#53647a}
+.product-detail-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}
+.product-detail-facts>div{display:grid;gap:5px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe}
+.product-detail-facts span,.product-price-row span{font-size:11px;color:var(--muted)}
+.product-detail-facts strong{font-size:13px;color:var(--navy);overflow-wrap:anywhere}
+.product-detail-prices{border-top:1px solid var(--line);padding-top:14px}
+.product-detail-prices h2,.product-detail-panel h2{font-size:17px;color:var(--navy);margin:0 0 12px}
+.product-price-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #edf1f6}
+.product-price-row strong{font-size:14px;color:var(--blue)}
+.product-detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.product-buy-button,.product-secondary-button{display:inline-flex;align-items:center;justify-content:center;border-radius:11px;padding:12px 18px;font-size:13px;font-weight:800}
+.product-buy-button{background:var(--blue);color:white}
+.product-secondary-button{background:#eef3f9;color:var(--navy)}
+.product-detail-note{font-size:11px;line-height:1.8;color:var(--muted);margin:12px 0 0}
+.product-detail-lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.product-detail-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.product-detail-panel ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.product-detail-panel li{display:grid;gap:4px;padding:11px;border:1px solid var(--line);border-radius:11px}
+.product-detail-panel li strong{font-size:13px;color:var(--navy)}
+.product-detail-panel li span{font-size:13px;font-weight:800}
+.product-detail-panel li small,.product-detail-panel p{font-size:12px;line-height:1.8;color:var(--muted)}
+@media(max-width:760px){.product-detail-shell{padding:16px 12px 50px}.product-detail-card{grid-template-columns:1fr;padding:16px;gap:18px}.product-detail-visual{min-height:210px}.product-detail-visual>span{font-size:72px}.product-detail-main h1{font-size:24px}.product-detail-lower{grid-template-columns:1fr}.product-detail-nav{gap:10px}.product-detail-nav a{font-size:11px}}
