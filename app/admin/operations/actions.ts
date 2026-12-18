@@ -25,8 +25,10 @@ export async function updateOrderStatus(formData: FormData) {
   const status = value(formData, "status", 24);
   const allowed = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
   if (!validId(id) || !allowed.includes(status)) redirect("/admin/operations?error=invalid");
-  const { error } = await supabase.from("orders")
-    .update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+  const { error } = await supabase.rpc("admin_update_order_status", {
+    p_order_id: id,
+    p_new_status: status,
+  });
   if (error) redirect("/admin/operations?error=save");
   revalidatePath("/admin/operations");
   redirect("/admin/operations?notice=order-updated");
