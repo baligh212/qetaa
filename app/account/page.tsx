@@ -22,6 +22,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
   if (error || !user) redirect("/auth?next=/account");
 
   const { request } = await searchParams;
+  const { data: isAdmin } = await supabase.rpc("is_platform_admin");
   const displayName =
     typeof user.user_metadata?.display_name === "string"
       ? user.user_metadata.display_name
@@ -42,6 +43,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
           <div className="account-detail"><span>حالة البريد</span><strong>{user.email_confirmed_at ? "مؤكد" : "بانتظار التأكيد"}</strong></div>
           <Link href="/" className="account-home">استكشاف المنصة ←</Link>
           <Link href="/seller" className="account-home">بوابة البائعين وإدارة النشاط ←</Link>
+          {isAdmin && <Link href="/admin" className="account-home">لوحة إدارة المنصة ←</Link>}
         </section>
 
         <section className="request-form-card" id="request-form">
