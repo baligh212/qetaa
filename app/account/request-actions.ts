@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/src/lib/supabase/server";
+import type { Database } from "@/src/types/database";
 
 const clean = (value: FormDataEntryValue | null, max = 180) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -34,21 +35,18 @@ export async function submitSourcingRequest(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/auth?next=/account");
 
-  const payload = {
+  const payload: Database["public"]["Tables"]["sourcing_requests"]["Insert"] = {
     customer_id: user.id,
     scope,
     part_name: partName,
     part_number: partNumber,
     description,
     city,
-    ...(scope === "automotive" ? {
-      vehicle_make: vehicleMake,
-      vehicle_model: vehicleModel,
-      vehicle_year: vehicleYear,
-    } : {
-      phone_manufacturer: phoneManufacturer,
-      phone_model: phoneModel,
-    }),
+    vehicle_make: scope === "automotive" ? vehicleMake : null,
+    vehicle_model: scope === "automotive" ? vehicleModel : null,
+    vehicle_year: scope === "automotive" ? vehicleYear : null,
+    phone_manufacturer: scope === "phones" ? phoneManufacturer : null,
+    phone_model: scope === "phones" ? phoneModel : null,
   };
 
   const { data: request, error: requestError } = await supabase
