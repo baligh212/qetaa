@@ -16,7 +16,9 @@ const requestMessages: Record<string, string> = {
   "contact-error": "تم إنشاء الطلب، لكن تعذر حفظ بيانات التواصل. يرجى التواصل مع الدعم.",
 };
 
-const quoteMessages: Record<string, string> = { accepted: "تم قبول العرض وإغلاق بقية العروض على هذا الطلب.", unavailable: "انتهت صلاحية العرض أو لم يعد متاحاً.", invalid: "العرض غير موجود أو لا يخص حسابك.", error: "تعذر قبول العرض حالياً. حاول مرة أخرى." };\n\nexport default async function AccountPage({ searchParams }: AccountPageProps) {
+const quoteMessages: Record<string, string> = { accepted: "تم قبول العرض وإغلاق بقية العروض على هذا الطلب.", unavailable: "انتهت صلاحية العرض أو لم يعد متاحاً.", invalid: "العرض غير موجود أو لا يخص حسابك.", error: "تعذر قبول العرض حالياً. حاول مرة أخرى." };
+
+export default async function AccountPage({ searchParams }: AccountPageProps) {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/auth?next=/account");
