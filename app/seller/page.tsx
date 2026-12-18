@@ -158,7 +158,17 @@ async function SellerProductForm({ action, supabase }: { action: (formData: Form
         <label>القسم<select name="category_id" required defaultValue=""><option value="" disabled>اختر القسم</option>{(categories ?? []).map((category) => <option key={category.id} value={category.id}>{({ automotive: "سيارات", phones: "هواتف", equipment: "معدات وآلات", engineering: "أجهزة وأدوات هندسية", surplus: "مستعمل وفائض", general: "عام" } as Record<string, string>)[category.scope] || "عام"} — {category.name_ar}</option>)}</select></label>
         <label>الحالة<select name="condition" defaultValue="new"><option value="new">جديد</option><option value="used">مستعمل</option><option value="refurbished">مجدّد</option></select></label>
         <label>الماركة<input name="brand" maxLength={100} placeholder="الشركة أو الماركة" /></label>
-        <label>رقم القطعة<input name="sku" maxLength={100} dir="ltr" placeholder="SKU / OEM" /></label>
+        <label>رقم SKU<input name="sku" maxLength={100} dir="ltr" placeholder="رقم داخلي للمتجر" /></label>
+        <label>رقم القطعة المرجعي<input name="part_number" maxLength={120} dir="ltr" placeholder="OEM / Part Number" /></label>
+        <label>نوع الرقم<select name="number_type" defaultValue="oem"><option value="oem">OEM</option><option value="manufacturer">الشركة المصنعة</option><option value="aftermarket">بديل تجاري</option><option value="cross_reference">رقم بديل مرجعي</option></select></label>
+      </div>
+      <div className="seller-form-grid">
+        <label>الشركة المصنعة للمركبة<input name="vehicle_make" maxLength={100} placeholder="للقطع الخاصة بالسيارات" /></label>
+        <label>طراز المركبة<input name="vehicle_model" maxLength={100} placeholder="الموديل" /></label>
+        <label>سنة بداية التوافق<input name="year_start" type="number" min="1900" max="2200" step="1" placeholder="اختياري" /></label>
+        <label>سنة نهاية التوافق<input name="year_end" type="number" min="1900" max="2200" step="1" placeholder="اختياري" /></label>
+        <label>شركة الهاتف<input name="phone_manufacturer" maxLength={100} placeholder="للقطع الخاصة بالهواتف" /></label>
+        <label>طراز الهاتف<input name="phone_model" maxLength={100} placeholder="الموديل" /></label>
       </div>
       <div className="seller-form-grid">
         <label>السعر بالريال اليمني YER<input name="price_yer" type="number" min="0.01" max="999999999" step="0.01" placeholder="اختياري" /></label>
