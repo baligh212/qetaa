@@ -23,6 +23,16 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
 
   const { request } = await searchParams;
   const { data: isAdmin } = await supabase.rpc("is_platform_admin");
+  const { data: customerRequests } = await supabase.from("sourcing_requests")
+    .select("id,part_name,part_number,scope,city,status,created_at")
+    .eq("customer_id", user.id).order("created_at", { ascending: false }).limit(100);
+  const requestIds = (customerRequests ?? []).map((item) => item.id);
+  const { data: customerQuotes } = requestIds.length
+    ? await supabase.from("sourcing_quotes")
+        .select("id,request_id,amount,currency_code,quantity_available,notes,valid_until,status,created_at")
+        .in("request_id", requestIds).order("created_at", { ascending: false })
+    : { data: [] };
+  const quotesByRequest = new Map<string, typeof customerQuotes>(requestIds.map((id) => [id, (customerQuotes ?? []).filter((quote) => quote.request_id === id)]));
   const displayName =
     typeof user.user_metadata?.display_name === "string"
       ? user.user_metadata.display_name
@@ -44,6 +54,36 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
           <Link href="/" className="account-home">استكشاف المنصة ←</Link>
           <Link href="/seller" className="account-home">بوابة البائعين وإدارة النشاط ←</Link>
           {isAdmin && <Link href="/admin" className="account-home">لوحة إدارة المنصة ←</Link>}
+        </section>
+
+        <section className="request-form-card">
+          <span className="section-kicker">متابعة الطلبات</span>
+          <h2>طلبات التوفير والعروض الواردة</h2>
+          {!customerRequests?.length ? <p className="seller-empty">لم ترسل طلبات توفير بعد. استخدم النموذج لإرسال طلبك الأول.</p> : (
+            <div className="seller-product-list">
+              {customerRequests.map((item) => {
+                const offers = quotesByRequest.get(item.id) ?? [];
+                return <article className="seller-product-row admin-review-row" key={item.id}>
+                  <div className="admin-request-details">
+                    <strong>{item.part_name}</strong>
+                    <small>{item.scope === "automotive" ? "قطع سيارات" : "قطع هواتف"} · {item.part_number || "بدون رقم قطعة"} · {item.city}</small>
+                    <small>حالة الطلب: {item.status === "submitted" ? "تم الاستلام" : item.status === "reviewing" ? "قيد المراجعة" : item.status === "quoted" ? "توجد عروض" : item.status === "unavailable" ? "غير متوفر" : item.status === "closed" ? "مغلق" : item.status}</small>
+                    <small>تاريخ الإرسال: {new Date(item.created_at).toLocaleDateString("ar")}</small>
+                    {offers.length > 0 ? (
+                      <div className="customer-quote-list">
+                        <strong>العروض المتاحة ({offers.length})</strong>
+                        {offers.map((offer) => <div className="customer-quote-item" key={offer.id}>
+                          <span>{Number(offer.amount).toLocaleString("en-US")} {offer.currency_code} · الكمية {offer.quantity_available}</span>
+                          <small>الحالة: {offer.status === "quoted" ? "عرض مقدم" : offer.status}{offer.valid_until ? ` · صالح حتى ${new Date(offer.valid_until).toLocaleDateString("ar")}` : ""}</small>
+                          {offer.notes && <small>{offer.notes}</small>}
+                        </div>)}
+                      </div>
+                    ) : <small>لم تصل عروض أسعار لهذا الطلب بعد.</small>}
+                  </div>
+                </article>;
+              })}
+            </div>
+          )}
         </section>
 
         <section className="request-form-card" id="request-form">
