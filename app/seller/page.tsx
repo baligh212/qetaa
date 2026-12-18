@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/src/lib/supabase/server";
-import { createSellerProduct, archiveSellerProduct } from "./actions";
+import { createSellerProduct, archiveSellerProduct, createSourcingQuote } from "./actions";
 import { signOut } from "@/app/account/actions";
 
 export const metadata = { title: "بوابة البائع | QETAA" };
 export const dynamic = "force-dynamic";
 
-type SellerPageProps = { searchParams: Promise<{ notice?: string; product?: string }> };
+type SellerPageProps = { searchParams: Promise<{ notice?: string; product?: string; quote?: string }> };
 
 const notices: Record<string, string> = {
   submitted: "تم إرسال طلب التسجيل بنجاح. حسابك الآن بانتظار مراجعة الإدارة.",
   exists: "لديك طلب تسجيل بائع مسجل بالفعل.",
-  "not-approved": "لا يمكن إضافة المنتجات قبل اعتماد حساب البائع.",
+  "not-approved": "لا يمكن إضافة المنتجات أو العروض قبل اعتماد حساب البائع.",
 };
 const productNotices: Record<string, string> = {
   submitted: "تم إرسال المنتج للمراجعة. سيظهر في الكتالوج بعد اعتماده.",
@@ -25,12 +25,24 @@ export default async function SellerPage({ searchParams }: SellerPageProps) {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/auth?next=/seller");
-  const { notice, product } = await searchParams;
+  const { notice, product, quote } = await searchParams;
 
   const { data: seller } = await supabase
     .from("seller_profiles")
     .select("id,display_name,city,status,created_at")
     .maybeSingle();
+
+  const [{ data: sourcingRequests }, { data: sourcingQuotes }] = seller?.status === "approved"
+    ? await Promise.all([
+        supabase.from("sourcing_requests")
+          .select("id,part_name,part_number,scope,city,status,vehicle_make,vehicle_model,phone_manufacturer,phone_model")
+          .in("status", ["submitted", "reviewing", "quoted"]).order("created_at", { ascending: false }).limit(100),
+        supabase.from("sourcing_quotes")
+          .select("id,request_id,amount,currency_code,quantity_available,notes,valid_until,status,created_at")
+          .eq("seller_id", seller.id).order("created_at", { ascending: false }).limit(100),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const sourcingRequestById = new Map((sourcingRequests ?? []).map((request) => [request.id, request]));
 
   return (
     <main className="seller-shell">
@@ -46,6 +58,7 @@ export default async function SellerPage({ searchParams }: SellerPageProps) {
         </section>
         {notice && notices[notice] && <p className="seller-feedback success" role="status">{notices[notice]}</p>}
         {product && productNotices[product] && <p className={product === "submitted" || product === "archived" ? "seller-feedback success" : "seller-feedback error"} role="status">{productNotices[product]}</p>}
+        {quote && <p className={quote === "submitted" ? "seller-feedback success" : "seller-feedback error"} role="status">{quote === "submitted" ? "تم إرسال عرض السعر بنجاح." : quote === "unavailable" ? "الطلب لم يعد متاحاً لاستقبال العروض." : quote === "invalid" ? "تحقق من السعر والعملة والكمية وتاريخ الصلاحية." : "تعذر إرسال عرض السعر. تحقق من البيانات وحاول مجدداً."}</p>}
 
         {!seller ? (
           <section className="seller-panel">
@@ -75,6 +88,12 @@ export default async function SellerPage({ searchParams }: SellerPageProps) {
                   <p>كل منتج جديد يُرسل للمراجعة ولا يظهر للعامة إلا بعد اعتماده.</p>
                   <SellerProductForm action={createSellerProduct} supabase={supabase} />
                 </section>
+                <section className="seller-panel" id="seller-quotes">
+                  <span className="section-kicker">عروض الأسعار</span><h2>إرسال عرض لطلب توفير</h2>
+                  <p>اختر طلباً مفتوحاً وحدد السعر والعملة والكمية المتاحة. سيظهر عرضك لصاحب الطلب.</p>
+                  <SellerQuoteForm action={createSourcingQuote} requests={sourcingRequests ?? []} />
+                </section>
+                <SellerQuoteList quotes={sourcingQuotes ?? []} requestById={sourcingRequestById} />
                 <SellerProductList sellerId={seller.id} supabase={supabase} />
               </>
             )}
@@ -115,6 +134,56 @@ async function SellerProductList({ sellerId, supabase }: { sellerId: string; sup
               {["draft","rejected"].includes(item.status) && <form action={archiveSellerProduct}><input type="hidden" name="product_id" value={item.id} /><button type="submit" className="seller-archive">أرشفة</button></form>}
             </div>
           </article>)}
+        </div>
+      )}
+    </section>
+  );
+}
+
+
+async function SellerQuoteForm({ action, requests }: {
+  action: (formData: FormData) => Promise<void>;
+  requests: Array<{ id: string; part_name: string; part_number: string | null; scope: string; city: string; status: string }>;
+}) {
+  return (
+    <form action={action} className="seller-form">
+      <label>طلب توفير<select name="request_id" required defaultValue="">
+        <option value="" disabled>اختر طلباً مفتوحاً</option>
+        {requests.map((request) => <option key={request.id} value={request.id}>
+          {request.part_name} · {request.scope === "automotive" ? "سيارات" : "هواتف"} · {request.city}{request.part_number ? ` · ${request.part_number}` : ""}
+        </option>)}
+      </select></label>
+      <div className="seller-form-grid">
+        <label>السعر<input name="amount" type="number" min="0.01" max="999999999" step="0.01" required placeholder="0.00" /></label>
+        <label>العملة<select name="currency_code" defaultValue="YER"><option value="YER">ريال يمني YER</option><option value="USD">دولار أمريكي USD</option><option value="SAR">ريال سعودي SAR</option></select></label>
+        <label>الكمية المتاحة<input name="quantity_available" type="number" min="1" max="100000" step="1" required defaultValue="1" /></label>
+        <label>صالح حتى<input name="valid_until" type="date" min={new Date().toISOString().slice(0, 10)} /></label>
+      </div>
+      <label>ملاحظات العرض<textarea name="notes" rows={3} maxLength={800} placeholder="حالة القطعة، الضمان، مدة التوريد..." /></label>
+      <button className="auth-submit" type="submit" disabled={!requests.length}>{requests.length ? "إرسال عرض السعر" : "لا توجد طلبات مفتوحة حالياً"}</button>
+    </form>
+  );
+}
+
+async function SellerQuoteList({ quotes, requestById }: {
+  quotes: Array<{ id: string; request_id: string; amount: number; currency_code: string; quantity_available: number; notes: string | null; valid_until: string | null; status: string; created_at: string }>;
+  requestById: Map<string, { part_name: string; part_number: string | null }>;
+}) {
+  return (
+    <section className="seller-panel">
+      <span className="section-kicker">متابعة العروض</span><h2>العروض التي أرسلتها</h2>
+      {!quotes.length ? <p className="seller-empty">لم ترسل عروض أسعار بعد.</p> : (
+        <div className="seller-product-list">
+          {quotes.map((quote) => {
+            const request = requestById.get(quote.request_id);
+            return <article className="seller-product-row" key={quote.id}>
+              <div><strong>{request?.part_name || "طلب توفير"}</strong>
+                <small>{Number(quote.amount).toLocaleString("en-US")} {quote.currency_code} · الكمية {quote.quantity_available}</small>
+                <small>الحالة: {quote.status === "quoted" ? "مقدم" : quote.status}{quote.valid_until ? ` · صالح حتى ${new Date(quote.valid_until).toLocaleDateString("ar")}` : ""}</small>
+                {quote.notes && <small>{quote.notes}</small>}
+              </div>
+            </article>;
+          })}
         </div>
       )}
     </section>
