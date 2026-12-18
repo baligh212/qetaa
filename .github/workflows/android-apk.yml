@@ -16,7 +16,7 @@ jobs:
     name: Build signed Android APK
     runs-on: ubuntu-latest
     env:
-      QETAA_ANDROID_KEYSTORE_BASE64: ${{ env.QETAA_ANDROID_KEYSTORE_BASE64 }}
+      QETAA_ANDROID_KEYSTORE_BASE64: ${{ secrets.QETAA_ANDROID_KEYSTORE_BASE64 }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
