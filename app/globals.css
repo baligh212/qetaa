@@ -352,3 +352,26 @@ button{cursor:pointer}
 .category-price-list span{font-size:12px;color:#1e3553;font-weight:700}
 .category-price-list b{color:#1672c4;font-size:11px}
 .category-product-meta>small{color:#63758b;font-size:11px}
+
+
+/* QETAA AI assistant */
+.qetaa-ai-root{position:fixed;z-index:60;bottom:22px;right:22px;font-family:inherit}
+.qetaa-ai-launcher{border:0;border-radius:999px;background:linear-gradient(135deg,#1267d5,#164c86);color:#fff;padding:13px 19px;box-shadow:0 12px 32px #0c2d5a45;font-weight:700;display:flex;align-items:center;gap:9px}
+.qetaa-ai-launcher span{font-size:19px}
+.qetaa-ai-panel{position:absolute;bottom:62px;right:0;width:min(370px,calc(100vw - 28px));height:min(510px,calc(100dvh - 120px));background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 22px 70px #10233d35;display:flex;flex-direction:column;overflow:hidden}
+.qetaa-ai-head{display:flex;align-items:center;gap:11px;padding:15px;background:var(--navy);color:#fff}
+.qetaa-ai-head>span:nth-child(2){display:flex;flex-direction:column;flex:1}
+.qetaa-ai-head strong{font-size:14px}.qetaa-ai-head small{font-size:11px;color:#b9cbe0}
+.qetaa-ai-avatar{width:37px;height:37px;border-radius:12px;background:#fff;color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:21px}
+.qetaa-ai-head button{border:0;background:transparent;color:#fff;font-size:26px;line-height:1;padding:3px 7px}
+.qetaa-ai-messages{padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1;background:#f6f8fc}
+.qetaa-ai-message{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.7}
+.qetaa-ai-message.assistant{align-self:flex-start;background:#fff;border:1px solid #e5ebf4;color:var(--ink);border-top-right-radius:4px}
+.qetaa-ai-message.user{align-self:flex-end;background:#1267d5;color:#fff;border-top-left-radius:4px}
+.qetaa-ai-form{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line);background:#fff}
+.qetaa-ai-form input{min-width:0;flex:1;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:12px;outline:none}
+.qetaa-ai-form input:focus{border-color:var(--blue)}
+.qetaa-ai-form button{border:0;border-radius:10px;padding:0 14px;background:var(--blue);color:#fff;font-size:12px;font-weight:700}
+.qetaa-ai-form button:disabled{opacity:.5;cursor:not-allowed}
+.qetaa-ai-note{margin:0;padding:0 12px 10px;background:#fff;color:var(--muted);font-size:10px}
+@media(max-width:520px){.qetaa-ai-root{right:14px;bottom:14px}.qetaa-ai-panel{right:0}.qetaa-ai-launcher{padding:12px 16px;font-size:12px}}
