@@ -73,7 +73,7 @@ export default function HomePage() {
         product.searchable.includes(normalized);
       return matchesCategory && matchesQuery;
     });
-  }, [category, query]);
+  }, [category, query, products]);
 
   return (
     <main>
