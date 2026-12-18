@@ -168,7 +168,7 @@ export default function HomePage() {
           {filteredProducts.length ? filteredProducts.map((product) => (
             <article className="product-card" key={product.id}>
               <div className={`product-visual ${product.category}`}><span>{product.icon}</span><small>{product.type}</small></div>
-              <div className="product-info"><span className="product-type">{product.type}</span><h3>{product.name}</h3><p>{product.detail}</p><button onClick={() => setQuery(product.name)}>اعرف المزيد <span>←</span></button></div>
+              <div className="product-info"><span className="product-type">{product.type}</span><h3>{product.name}</h3><p>{product.detail}</p><a className="account-home" href={`/checkout?product=${product.id}`}>اطلب الآن <span>←</span></a></div>
             </article>
           )) : <div className="empty-state">{loadingProducts ? "جارٍ تحميل المنتجات..." : catalogError ? "تعذر الاتصال بالكتالوج. يرجى المحاولة لاحقاً." : "لا توجد منتجات منشورة حالياً في هذا القسم. أرسل طلب توفير وسنساعدك في العثور على القطعة."}</div>}
         </div>
