@@ -2,7 +2,7 @@ name: QETAA CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, android-apk]
   pull_request:
     branches: [main]
 
