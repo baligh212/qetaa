@@ -36,7 +36,10 @@ export default async function ProductDetailsPage({ params }: Props) {
   ]);
 
   const category = Array.isArray(product.categories) ? product.categories[0] : product.categories;
-  const isCar = category?.scope === "automotive";
+  const categoryScope = category?.scope ?? "phones";
+  const categoryTitle = ({ automotive: "قطع غيار السيارات", phones: "قطع غيار الهواتف", equipment: "قطع المعدات والآلات", engineering: "الأجهزة والأدوات الهندسية", surplus: "قطع مستعملة وفائضة" } as Record<string, string>)[categoryScope] ?? "قطع غيار";
+  const isCar = categoryScope === "automotive";
+  const isPhone = categoryScope === "phones";
   const available = Math.max(0, (stock?.quantity ?? 0) - (stock?.reserved_quantity ?? 0));
   const condition = product.condition === "used" ? "مستعمل" : product.condition === "refurbished" ? "مجدد" : "جديد";
 
@@ -49,12 +52,12 @@ export default async function ProductDetailsPage({ params }: Props) {
       <div className="product-detail-content">
         <div className="product-detail-breadcrumb"><Link href="/">الرئيسية</Link><span>←</span><span>{category?.name_ar ?? "قطع غيار"}</span></div>
         <section className="product-detail-card">
-          <div className={`product-detail-visual ${isCar ? "automotive" : "phones"}`}>
-            <span>{isCar ? "⚙️" : "📱"}</span>
-            <small>{isCar ? "قطع غيار السيارات" : "قطع غيار الهواتف"}</small>
+          <div className={`product-detail-visual ${categoryScope}`}>
+            <span>{isCar ? "⚙️" : isPhone ? "📱" : categoryScope === "equipment" ? "🏭" : categoryScope === "engineering" ? "📐" : "♻️"}</span>
+            <small>{categoryTitle}</small>
           </div>
           <div className="product-detail-main">
-            <span className="section-kicker">{category?.name_ar ?? "منتج"}</span>
+            <span className="section-kicker">{categoryTitle}</span>
             <h1>{product.title_ar}</h1>
             {product.title_en && <p className="product-detail-english" dir="ltr">{product.title_en}</p>}
             <p className="product-detail-description">{product.description || "لم يضف البائع وصفاً تفصيلياً لهذا المنتج."}</p>
@@ -82,8 +85,8 @@ export default async function ProductDetailsPage({ params }: Props) {
             {partNumbers?.length ? <ul>{partNumbers.map((number, index) => <li key={index}><span dir="ltr">{number.part_number}</span><small>{number.number_type === "oem" ? "رقم OEM" : number.number_type === "manufacturer" ? "رقم الشركة المصنعة" : number.number_type === "aftermarket" ? "بديل تجاري" : "رقم مرجعي بديل"}</small></li>)}</ul> : <p>لم تتم إضافة أرقام مرجعية لهذا المنتج.</p>}
           </section>
           <section className="product-detail-panel">
-            <h2>{isCar ? "توافق المركبات" : "توافق الأجهزة"}</h2>
-            {isCar ? (fitments?.length ? <ul>{fitments.map((fitment, index) => <li key={index}><strong>{fitment.make} {fitment.model}</strong><small>{fitment.year_start ?? "—"} – {fitment.year_end ?? "—"}{fitment.engine_code ? ` · المحرك ${fitment.engine_code}` : ""}{fitment.trim ? ` · ${fitment.trim}` : ""}</small>{fitment.notes && <small>{fitment.notes}</small>}</li>)}</ul> : <p>لم يضف البائع بيانات توافق مؤكدة. لا تعتمد على اسم المنتج وحده للتحقق من الملاءمة.</p>) : (compatibilities?.length ? <ul>{compatibilities.map((device, index) => <li key={index}><strong>{device.manufacturer} {device.model}</strong><small>{device.variant || "كل الإصدارات المحددة"}{device.notes ? ` · ${device.notes}` : ""}</small></li>)}</ul> : <p>لم يضف البائع بيانات توافق الأجهزة لهذا المنتج.</p>)}
+            <h2>{isCar ? "توافق المركبات" : isPhone ? "توافق الأجهزة" : "معلومات التوافق"}</h2>
+            {isCar ? (fitments?.length ? <ul>{fitments.map((fitment, index) => <li key={index}><strong>{fitment.make} {fitment.model}</strong><small>{fitment.year_start ?? "—"} – {fitment.year_end ?? "—"}{fitment.engine_code ? ` · المحرك ${fitment.engine_code}` : ""}{fitment.trim ? ` · ${fitment.trim}` : ""}</small>{fitment.notes && <small>{fitment.notes}</small>}</li>)}</ul> : <p>لم يضف البائع بيانات توافق مؤكدة. لا تعتمد على اسم المنتج وحده للتحقق من الملاءمة.</p>) : isPhone ? (compatibilities?.length ? <ul>{compatibilities.map((device, index) => <li key={index}><strong>{device.manufacturer} {device.model}</strong><small>{device.variant || "كل الإصدارات المحددة"}{device.notes ? ` · ${device.notes}` : ""}</small></li>)}</ul> : <p>لم يضف البائع بيانات توافق الأجهزة لهذا المنتج.</p>) : <p>لا تنطبق بيانات توافق المركبات أو الهواتف على هذا القسم. راجع مواصفات القطعة ورقمها المرجعي قبل الشراء.</p>}
           </section>
           <section className="product-detail-panel">
             <h2>معلومات البائع</h2>
