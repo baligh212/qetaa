@@ -145,7 +145,6 @@ export async function createSourcingQuote(formData: FormData) {
   const { data: seller, error: sellerError } = await supabase
     .from("seller_profiles")
     .select("id,status")
-    .eq("owner_user_id", user.id)
     .maybeSingle();
   if (sellerError || !seller || seller.status !== "approved") {
     redirect("/seller?notice=not-approved");
