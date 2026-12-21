@@ -2,6 +2,8 @@ package com.qetaa.app;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -21,6 +23,7 @@ import android.webkit.SslErrorHandler;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.PermissionRequest;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -34,10 +37,12 @@ public class MainActivity extends Activity {
     private static final String HOME_URL = "https://qetaa-web-production.up.railway.app/";
     private static final String ALLOWED_HOST = "qetaa-web-production.up.railway.app";
     private static final int FILE_CHOOSER_REQUEST = 4102;
+    private static final int MEDIA_PERMISSION_REQUEST = 4103;
 
     private WebView webView;
     private ProgressBar progressBar;
     private ValueCallback<Uri[]> filePathCallback;
+    private PermissionRequest pendingMediaPermission;
 
     @SuppressLint({"SetJavaScriptEnabled", "InsecureIntent"})
     @Override
@@ -82,6 +87,29 @@ public class MainActivity extends Activity {
             public void onProgressChanged(WebView view, int newProgress) {
                 progressBar.setProgress(newProgress);
                 progressBar.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
+            }
+
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    Uri origin = request.getOrigin();
+                    String host = origin == null ? "" : origin.getHost();
+                    boolean secureOrigin = origin != null && "https".equalsIgnoreCase(origin.getScheme());
+                    String[] resources = request.getResources();
+                    boolean audioOnly = resources != null && resources.length == 1
+                            && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0]);
+                    if (!secureOrigin || !ALLOWED_HOST.equalsIgnoreCase(host) || !audioOnly) {
+                        request.deny();
+                        return;
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                            && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                        pendingMediaPermission = request;
+                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MEDIA_PERMISSION_REQUEST);
+                    } else {
+                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    }
+                });
             }
 
             @Override
@@ -233,6 +261,22 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == MEDIA_PERMISSION_REQUEST) {
+            PermissionRequest request = pendingMediaPermission;
+            pendingMediaPermission = null;
+            if (request == null) return;
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            } else {
+                request.deny();
+                Toast.makeText(this, "يلزم السماح باستخدام الميكروفون لتسجيل وصف القطعة", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle outState) {
         if (webView != null) webView.saveState(outState);
         super.onSaveInstanceState(outState);
@@ -249,6 +293,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (pendingMediaPermission != null) {
+            pendingMediaPermission.deny();
+            pendingMediaPermission = null;
+        }
         if (filePathCallback != null) {
             filePathCallback.onReceiveValue(null);
             filePathCallback = null;

@@ -5,7 +5,7 @@ A lightweight Android application for the QETAA spare-parts marketplace.
 ## App details
 
 - Application ID: `com.qetaa.app`
-- Version: `1.0.4` (versionCode 5)
+- Version: `1.0.5` (versionCode 6)
 - Minimum Android: 6.0 (API 23)
 - Target Android: API 35
 - Production web app: https://qetaa-web-production.up.railway.app
@@ -16,6 +16,7 @@ A lightweight Android application for the QETAA spare-parts marketplace.
 - WebView-based access to the live marketplace, account, seller and checkout pages.
 - Persistent WebView cookies and local storage for authentication and site preferences.
 - Native file picker for selecting product photos and documents from the device.
+- Runtime microphone permission bridge for recording voice descriptions in WebView.
 - Native Download Manager for supported file downloads.
 - External handling for telephone, email and off-site web links.
 - HTTPS-only trusted in-app host; external hosts are opened outside the app.
