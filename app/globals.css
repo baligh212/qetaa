@@ -375,3 +375,26 @@ button{cursor:pointer}
 .qetaa-ai-form button:disabled{opacity:.5;cursor:not-allowed}
 .qetaa-ai-note{margin:0;padding:0 12px 10px;background:#fff;color:var(--muted);font-size:10px}
 @media(max-width:520px){.qetaa-ai-root{right:14px;bottom:14px}.qetaa-ai-panel{right:0}.qetaa-ai-launcher{padding:12px 16px;font-size:12px}}
+
+
+/* QETAA sourcing request photo and voice attachments */
+.request-media-fields{border:1px solid #dbe7f4;background:#f8fbff;border-radius:16px;padding:16px;display:grid;gap:13px}
+.request-media-heading{display:grid;gap:3px}
+.request-media-heading strong{color:var(--navy);font-size:13px}
+.request-media-heading span,.request-media-option>small,.request-media-privacy{font-size:10px;color:var(--muted)}
+.request-media-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.request-media-option{display:grid;align-content:start;gap:8px;min-width:0}
+.request-media-button{width:100%;min-height:46px;border:1px solid #cbdcf0;border-radius:11px;background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.request-media-button:hover{border-color:var(--blue);background:#f4f8ff}
+.request-media-button.recording{background:#fff1f1;border-color:#e9b7b7;color:#a52a2a}
+.request-media-native-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.request-media-choose-audio{font-size:11px;color:var(--blue);text-align:center;text-decoration:underline;cursor:pointer}
+.request-media-selected{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:7px 9px;min-width:0}
+.request-media-selected span{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.request-media-selected button{flex-shrink:0;border:0;background:transparent;color:#ad3535;font:inherit;font-size:10px;cursor:pointer}
+.request-media-preview,.request-attachment-preview audio{width:100%;max-width:100%;height:38px}
+.request-media-error{margin:0;padding:9px 11px;border-radius:9px;background:#fff1f1;color:#a52a2a;font-size:11px}
+.request-media-privacy{margin:0;line-height:1.7}
+.request-attachment-preview{display:flex;align-items:center;gap:8px;margin-top:8px}
+.request-attachment-preview a{color:var(--blue);font-size:11px;font-weight:700}
+@media(max-width:520px){.request-media-actions{grid-template-columns:1fr}.request-media-fields{padding:13px}.request-media-button{min-height:48px}}

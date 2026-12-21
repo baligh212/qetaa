@@ -44,6 +44,20 @@ export default async function SellerPage({ searchParams }: SellerPageProps) {
     : [{ data: [] }, { data: [] }];
   const sourcingRequestById = new Map((sourcingRequests ?? []).map((request) => [request.id, request]));
 
+  const sourcingRequestIds = (sourcingRequests ?? []).map((request) => request.id);
+  const { data: rawRequestAttachments } = sourcingRequestIds.length
+    ? await supabase.from("sourcing_request_attachments")
+        .select("id,request_id,kind,storage_path,mime_type,created_at")
+        .in("request_id", sourcingRequestIds).order("created_at", { ascending: true })
+    : { data: [] };
+  const requestAttachments = await Promise.all((rawRequestAttachments ?? []).map(async (attachment) => {
+    const { data } = await supabase.storage.from("sourcing-attachments").createSignedUrl(attachment.storage_path, 3600);
+    return { ...attachment, signedUrl: data?.signedUrl ?? null };
+  }));
+  const requestAttachmentsById = new Map<string, typeof requestAttachments>(
+    sourcingRequestIds.map((id) => [id, requestAttachments.filter((attachment) => attachment.request_id === id)])
+  );
+
   const { data: sellerOrders } = seller?.status === "approved"
     ? await supabase.from("orders")
         .select("id,status,total,currency_code,shipping_address,customer_note,created_at")
@@ -133,6 +147,7 @@ export default async function SellerPage({ searchParams }: SellerPageProps) {
                     </div>
                   )}
                 </section>
+                <SellerSourcingRequestList requests={sourcingRequests ?? []} attachmentsByRequest={requestAttachmentsById} />
                 <section className="seller-panel" id="seller-quotes">
                   <span className="section-kicker">عروض الأسعار</span><h2>إرسال عرض لطلب توفير</h2>
                   <p>اختر طلباً مفتوحاً وحدد السعر والعملة والكمية المتاحة. سيظهر عرضك لصاحب الطلب.</p>
@@ -195,6 +210,42 @@ async function SellerProductList({ sellerId, supabase }: { sellerId: string; sup
               {["draft","rejected"].includes(item.status) && <form action={archiveSellerProduct}><input type="hidden" name="product_id" value={item.id} /><button type="submit" className="seller-archive">أرشفة</button></form>}
             </div>
           </article>)}
+        </div>
+      )}
+    </section>
+  );
+}
+
+
+async function SellerSourcingRequestList({ requests, attachmentsByRequest }: {
+  requests: Array<{ id: string; part_name: string; part_number: string | null; scope: string; city: string; status: string; vehicle_make: string | null; vehicle_model: string | null; phone_manufacturer: string | null; phone_model: string | null }>;
+  attachmentsByRequest: Map<string, Array<{ id: string; kind: string; signedUrl: string | null }>>;
+}) {
+  return (
+    <section className="seller-panel">
+      <span className="section-kicker">طلبات العملاء</span>
+      <h2>تفاصيل القطع والمرفقات</h2>
+      {!requests.length ? <p className="seller-empty">لا توجد طلبات توفير مفتوحة حالياً.</p> : (
+        <div className="seller-product-list">
+          {requests.map((request) => (
+            <article className="seller-product-row" key={request.id}>
+              <div>
+                <strong>{request.part_name}</strong>
+                <small>{({ automotive: "سيارات", phones: "هواتف", equipment: "معدات وآلات", engineering: "أجهزة هندسية", surplus: "مستعمل وفائض" } as Record<string,string>)[request.scope] || "قطع غيار"} · {request.city}{request.part_number ? ` · ${request.part_number}` : ""}</small>
+                {(request.vehicle_make || request.vehicle_model) && <small>المركبة: {[request.vehicle_make, request.vehicle_model].filter(Boolean).join(" ")}</small>}
+                {(request.phone_manufacturer || request.phone_model) && <small>الهاتف: {[request.phone_manufacturer, request.phone_model].filter(Boolean).join(" ")}</small>}
+                {(attachmentsByRequest.get(request.id) ?? []).map((attachment) => attachment.signedUrl && (
+                  <div className="request-attachment-preview" key={attachment.id}>
+                    {attachment.kind === "image" ? (
+                      <a href={attachment.signedUrl} target="_blank" rel="noreferrer">📷 فتح صورة القطعة</a>
+                    ) : (
+                      <audio controls preload="none" src={attachment.signedUrl} aria-label="تسجيل العميل الصوتي" />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </article>
+          ))}
         </div>
       )}
     </section>
