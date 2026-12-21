@@ -547,6 +547,40 @@ export type Database = {
           },
         ]
       }
+      sourcing_request_attachments: {
+        Row: {
+          created_at: string
+          file_size_bytes: number
+          id: string
+          kind: string
+          mime_type: string
+          owner_user_id: string
+          request_id: string
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          file_size_bytes: number
+          id?: string
+          kind: string
+          mime_type: string
+          owner_user_id: string
+          request_id: string
+          storage_path: string
+        }
+        Update: {
+          created_at?: string
+          file_size_bytes?: number
+          id?: string
+          kind?: string
+          mime_type?: string
+          owner_user_id?: string
+          request_id?: string
+          storage_path?: string
+        }
+        Relationships: []
+      }
       sourcing_request_contacts: {
         Row: {
           contact_name: string | null

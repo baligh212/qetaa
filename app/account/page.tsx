@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/src/lib/supabase/server";
 import { signOut } from "./actions";
 import { acceptSourcingQuote, submitSourcingRequest } from "./request-actions";
+import RequestMediaFields from "./request-media-fields";
 
 export const metadata = { title: "حسابي" };
 export const dynamic = "force-dynamic";
@@ -14,6 +15,8 @@ const requestMessages: Record<string, string> = {
   invalid: "تحقق من نوع القطعة واسمها ورقم هاتف صحيح قبل الإرسال.",
   error: "تعذر حفظ الطلب. حاول مرة أخرى بعد قليل.",
   "contact-error": "تم إنشاء الطلب، لكن تعذر حفظ بيانات التواصل. يرجى التواصل مع الدعم.",
+  "attachment-invalid": "تعذر قبول المرفق. تحقق من نوع الملف وحجمه.",
+  "attachment-error": "تم تسجيل الطلب، لكن تعذر رفع الصورة أو التسجيل الصوتي. يمكنك إعادة المحاولة في طلب جديد.",
 };
 
 const quoteMessages: Record<string, string> = { accepted: "تم قبول العرض وإغلاق بقية العروض على هذا الطلب.", unavailable: "انتهت صلاحية العرض أو لم يعد متاحاً.", invalid: "العرض غير موجود أو لا يخص حسابك.", error: "تعذر قبول العرض حالياً. حاول مرة أخرى." };
@@ -43,6 +46,19 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         .in("request_id", requestIds).order("created_at", { ascending: false })
     : { data: [] };
   const quotesByRequest = new Map<string, typeof customerQuotes>(requestIds.map((id) => [id, (customerQuotes ?? []).filter((quote) => quote.request_id === id)]));
+
+  const { data: rawAttachments } = requestIds.length
+    ? await supabase.from("sourcing_request_attachments")
+        .select("id,request_id,kind,storage_path,mime_type,created_at")
+        .in("request_id", requestIds).order("created_at", { ascending: true })
+    : { data: [] };
+  const customerAttachments = await Promise.all((rawAttachments ?? []).map(async (attachment) => {
+    const { data } = await supabase.storage.from("sourcing-attachments").createSignedUrl(attachment.storage_path, 3600);
+    return { ...attachment, signedUrl: data?.signedUrl ?? null };
+  }));
+  const attachmentsByRequest = new Map<string, typeof customerAttachments>(
+    requestIds.map((id) => [id, customerAttachments.filter((attachment) => attachment.request_id === id)])
+  );
   const displayName =
     typeof user.user_metadata?.display_name === "string"
       ? user.user_metadata.display_name
@@ -99,6 +115,15 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
                     <small>{({ automotive: "قطع سيارات", phones: "قطع هواتف", equipment: "معدات وآلات", engineering: "أجهزة وأدوات هندسية", surplus: "مستعمل وفائض" } as Record<string, string>)[item.scope] || "قطع عامة"} · {item.part_number || "بدون رقم قطعة"} · {item.city}</small>
                     <small>حالة الطلب: {item.status === "submitted" ? "تم الاستلام" : item.status === "reviewing" ? "قيد المراجعة" : item.status === "quoted" ? "توجد عروض" : item.status === "unavailable" ? "غير متوفر" : item.status === "closed" ? "مغلق" : item.status}</small>
                     <small>تاريخ الإرسال: {new Date(item.created_at).toLocaleDateString("ar")}</small>
+                    {(attachmentsByRequest.get(item.id) ?? []).map((attachment) => attachment.signedUrl && (
+                      <div className="request-attachment-preview" key={attachment.id}>
+                        {attachment.kind === "image" ? (
+                          <a href={attachment.signedUrl} target="_blank" rel="noreferrer">📷 عرض صورة القطعة المرفقة</a>
+                        ) : (
+                          <audio controls preload="none" src={attachment.signedUrl} aria-label="التسجيل الصوتي المرفق" />
+                        )}
+                      </div>
+                    ))}
                     {offers.length > 0 ? (
                       <div className="customer-quote-list">
                         <strong>العروض المتاحة ({offers.length})</strong>
@@ -164,6 +189,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
             <label>تفاصيل إضافية
               <textarea name="description" maxLength={1200} rows={3} placeholder="اللون، الإصدار، المحرك، أو أي تفاصيل تساعد في تحديد القطعة..." />
             </label>
+            <RequestMediaFields />
             <div className="sourcing-form-grid">
               <label>اسم للتواصل
                 <input name="contact_name" maxLength={100} defaultValue={displayName} />

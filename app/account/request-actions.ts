@@ -8,6 +8,19 @@ import type { Database } from "@/src/types/database";
 const clean = (value: FormDataEntryValue | null, max = 180) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
+const imageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+const audioTypes = new Set(["audio/webm", "audio/mp4", "audio/ogg", "audio/mpeg", "audio/wav", "audio/x-wav"]);
+
+function fileExtension(mimeType: string) {
+  return ({
+    "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp",
+    "audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg",
+    "audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-wav": "wav",
+  } as Record<string, string>)[mimeType] ?? "bin";
+}
+
 export async function submitSourcingRequest(formData: FormData) {
   const scope = clean(formData.get("scope"), 20);
   const partName = clean(formData.get("part_name"), 160);
@@ -15,7 +28,7 @@ export async function submitSourcingRequest(formData: FormData) {
   const description = clean(formData.get("description"), 1200) || null;
   const city = clean(formData.get("city"), 100) || "Aden";
   const contactName = clean(formData.get("contact_name"), 100) || null;
-  const phone = clean(formData.get("phone_e164"), 24).replace(/[\s()-]/g, "");
+  const phone = clean(formData.get("phone_e164"), 24).replace(/[\\s()-]/g, "");
   const email = clean(formData.get("contact_email"), 254) || null;
   const vehicleMake = clean(formData.get("vehicle_make"), 80) || null;
   const vehicleModel = clean(formData.get("vehicle_model"), 80) || null;
@@ -25,9 +38,25 @@ export async function submitSourcingRequest(formData: FormData) {
   const additionalCategoryDetails = scope !== "automotive" && scope !== "phones"
     ? [vehicleMake && "الشركة / الماركة: " + vehicleMake, vehicleModel && "الموديل / الطراز: " + vehicleModel].filter(Boolean).join(" · ")
     : "";
-  const requestDescription = [description, additionalCategoryDetails].filter(Boolean).join("\n").slice(0, 1200) || null;
+  const requestDescription = [description, additionalCategoryDetails].filter(Boolean).join("\\n").slice(0, 1200) || null;
 
-  if (!["automotive", "phones", "equipment", "engineering", "surplus"].includes(scope) || partName.length < 2 || !/^\+?[0-9]{7,18}$/.test(phone)) {
+  const imageValue = formData.get("part_image");
+  const audioValue = formData.get("part_audio");
+  const imageFile = imageValue instanceof File && imageValue.size > 0 ? imageValue : null;
+  const audioFile = audioValue instanceof File && audioValue.size > 0 ? audioValue : null;
+  const imageMime = imageFile?.type.toLowerCase().split(";")[0] ?? "";
+  const audioMime = audioFile?.type.toLowerCase().split(";")[0] ?? "";
+
+  if (
+    (imageValue !== null && typeof imageValue === "string" && imageValue.length > 0) ||
+    (audioValue !== null && typeof audioValue === "string" && audioValue.length > 0) ||
+    (imageFile && (!imageTypes.has(imageMime) || imageFile.size > MAX_IMAGE_BYTES)) ||
+    (audioFile && (!audioTypes.has(audioMime) || audioFile.size > MAX_AUDIO_BYTES))
+  ) {
+    redirect("/account?request=attachment-invalid#request-form");
+  }
+
+  if (["automotive", "phones", "equipment", "engineering", "surplus"].indexOf(scope) === -1 || partName.length < 2 || !/^\\+?[0-9]{7,18}$/.test(phone)) {
     redirect("/account?request=invalid#request-form");
   }
   const vehicleYear = vehicleYearRaw ? Number(vehicleYearRaw) : null;
@@ -70,7 +99,45 @@ export async function submitSourcingRequest(formData: FormData) {
 
   if (contactError) redirect("/account?request=contact-error#request-form");
 
+  const media = [
+    ...(imageFile ? [{ file: imageFile, kind: "image" as const, mimeType: imageMime }] : []),
+    ...(audioFile ? [{ file: audioFile, kind: "audio" as const, mimeType: audioMime }] : []),
+  ];
+  const uploadedPaths: string[] = [];
+  const attachmentRows: Database["public"]["Tables"]["sourcing_request_attachments"]["Insert"][] = [];
+
+  for (const item of media) {
+    const storagePath = `${user.id}/${request.id}/${crypto.randomUUID()}.${fileExtension(item.mimeType)}`;
+    const { error: uploadError } = await supabase.storage
+      .from("sourcing-attachments")
+      .upload(storagePath, item.file, { contentType: item.mimeType, cacheControl: "3600", upsert: false });
+
+    if (uploadError) {
+      if (uploadedPaths.length) await supabase.storage.from("sourcing-attachments").remove(uploadedPaths);
+      redirect("/account?request=attachment-error#request-form");
+    }
+
+    uploadedPaths.push(storagePath);
+    attachmentRows.push({
+      request_id: request.id,
+      owner_user_id: user.id,
+      kind: item.kind,
+      storage_path: storagePath,
+      mime_type: item.mimeType,
+      file_size_bytes: item.file.size,
+    });
+  }
+
+  if (attachmentRows.length) {
+    const { error: attachmentError } = await supabase.from("sourcing_request_attachments").insert(attachmentRows);
+    if (attachmentError) {
+      await supabase.storage.from("sourcing-attachments").remove(uploadedPaths);
+      redirect("/account?request=attachment-error#request-form");
+    }
+  }
+
   revalidatePath("/account");
+  revalidatePath("/seller");
   redirect("/account?request=submitted#request-form");
 }
 
