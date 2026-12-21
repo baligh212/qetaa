@@ -19,9 +19,13 @@ export default function AuthPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy(true);
     setError("");
     setMessage("");
+    if (mode === "signup" && password.length < 12) {
+      setError("استخدم كلمة مرور لا تقل عن 12 حرفًا عند إنشاء حساب جديد.");
+      return;
+    }
+    setBusy(true);
 
     try {
       const requestedNext = new URLSearchParams(window.location.search).get("next");
@@ -84,7 +88,7 @@ export default function AuthPage() {
             <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="name@example.com" />
           </label>
           <label>كلمة المرور
-            <input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} placeholder="8 أحرف على الأقل" />
+            <input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={mode === "signup" ? 12 : 8} placeholder={mode === "signup" ? "12 حرفًا على الأقل" : "كلمة المرور"} />
           </label>
           {error && <p className="auth-alert error" role="alert">{error}</p>}
           {message && <p className="auth-alert success" role="status">{message}</p>}

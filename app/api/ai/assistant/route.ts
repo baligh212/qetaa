@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
       const supabase = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false, autoRefreshToken: false } });
       const { data } = await supabase.from("products")
         .select("id,title_ar,title_en,description,brand,sku,condition,categories(name_ar,scope),product_prices(currency_code,amount,is_active),inventory_levels(quantity,reserved_quantity,location_code),product_part_numbers(part_number,number_type),vehicle_fitments(make,model,year_start,year_end,engine_code,trim),phone_compatibilities(manufacturer,model,variant)")
-        .eq("status", "active").limit(12);
+        .eq("status", "active").eq("is_demo", false).limit(12);
       if (data?.length) catalogContext = JSON.stringify(data);
       else catalogContext = "لا توجد منتجات نشطة في الكتالوج حالياً.";
     } catch {

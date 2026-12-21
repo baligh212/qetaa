@@ -72,10 +72,14 @@ export default async function ProductDetailsPage({ params }: Props) {
               <h2>الأسعار حسب العملة</h2>
               {prices?.length ? prices.map((price) => <div className="product-price-row" key={price.currency_code}><span>{price.currency_code}</span><strong>{money(price.amount, price.currency_code)}</strong></div>) : <p>لم يحدد سعر لهذا المنتج بعد. يمكنك طلب توفيره.</p>}
             </div>
-            <div className="product-detail-actions">
-              {available > 0 && prices?.length ? <Link className="product-buy-button" href={`/checkout?product=${product.id}`}>اطلب المنتج الآن</Link> : <Link className="product-buy-button" href="/auth?next=/account#request-form">اطلب توفير القطعة</Link>}
-              <Link className="product-secondary-button" href="/">العودة للكتالوج</Link>
-            </div>
+            {product.is_demo ? (
+              <p className="product-detail-note" role="status">هذا المنتج تجريبي للعرض فقط، ولا يمكن طلبه حتى استبداله بمنتج حقيقي.</p>
+            ) : (
+              <div className="product-detail-actions">
+                {available > 0 && prices?.length ? <Link className="product-buy-button" href={`/checkout?product=${product.id}`}>اطلب المنتج الآن</Link> : <Link className="product-buy-button" href="/auth?next=/account#request-form">اطلب توفير القطعة</Link>}
+                <Link className="product-secondary-button" href="/">العودة للكتالوج</Link>
+              </div>
+            )}
             <p className="product-detail-note">الدفع عند الاستلام. تأكد من توافق القطعة مع مركبتك أو جهازك قبل إتمام الطلب.</p>
           </div>
         </section>

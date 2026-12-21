@@ -24,7 +24,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
   if (!user) redirect(`/auth?next=${encodeURIComponent(`/checkout?product=${product}`)}`);
 
   const [{ data: item }, { data: prices }, { data: stock }] = await Promise.all([
-    supabase.from("products").select("id,title_ar,sku,categories(name_ar)").eq("id", product).eq("status", "active").maybeSingle(),
+    supabase.from("products").select("id,title_ar,sku,categories(name_ar)").eq("id", product).eq("status", "active").eq("is_demo", false).maybeSingle(),
     supabase.from("product_prices").select("currency_code,amount").eq("product_id", product).eq("is_active", true).order("currency_code"),
     supabase.from("inventory_levels").select("quantity,reserved_quantity").eq("product_id", product).eq("location_code", "default").maybeSingle(),
   ]);
