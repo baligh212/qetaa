@@ -16,6 +16,7 @@ const notices: Record<string, string> = {
 };
 const productNotices: Record<string, string> = {
   submitted: "تم إرسال المنتج للمراجعة. سيظهر في الكتالوج بعد اعتماده.",
+  "submitted-image-error": "تم إرسال المنتج للمراجعة، لكن تعذر رفع الصورة. يمكنك إرسال الصورة للإدارة لاحقاً عند التواصل معها.",
   archived: "تم أرشفة المنتج وإخفاؤه من الكتالوج العام.",
   invalid: "تحقق من بيانات المنتج والفئة المختارة.",
   error: "تعذر تنفيذ العملية. تحقق من البيانات وحاول مجدداً.",
@@ -192,6 +193,11 @@ async function SellerProductForm({ action, supabase }: { action: (formData: Form
         <label>الكمية المتوفرة<input name="quantity" type="number" min="0" max="1000000" step="1" defaultValue="0" /></label>
       </div>
       <label>وصف المنتج<textarea name="description" rows={3} maxLength={1200} placeholder="تفاصيل التوافق والمواصفات..." /></label>
+      <label className="seller-product-photo-field">
+        صورة القطعة (اختياري)
+        <input name="product_image" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" />
+        <small>التقط صورة بالكاميرا أو اختر صورة من الجهاز. JPG أو PNG أو WebP، حتى 4 MB.</small>
+      </label>
       <button className="auth-submit" type="submit" disabled={!categories?.length}>{categories?.length ? "إرسال للمراجعة" : "لا توجد فئات متاحة حالياً"}</button>
     </form>
   );

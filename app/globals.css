@@ -402,3 +402,7 @@ button{cursor:pointer}
 .request-attachment-preview a{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px}
 .request-attachment-preview img{width:116px;height:88px;object-fit:cover;border:1px solid var(--line);border-radius:10px;background:#fff}
 .admin-request-attachment{margin-top:12px}
+
+.seller-product-photo-field{display:grid;gap:8px;border:1px dashed #cbdcf0;border-radius:12px;background:#f8fbff;padding:14px;color:var(--navy);font-size:12px;font-weight:700}
+.seller-product-photo-field input{border:0;background:transparent;padding:6px 0;font-size:12px}
+.seller-product-photo-field small{color:var(--muted);font-size:10px;font-weight:400}

@@ -74,6 +74,18 @@ export async function createSellerProduct(formData: FormData) {
   const quantityRaw = value(formData, "quantity", 12) || "0";
   const quantity = Number(quantityRaw);
 
+  const imageValue = formData.get("product_image");
+  const productImage = imageValue instanceof File && imageValue.size > 0 ? imageValue : null;
+  const productImageMime = productImage?.type.toLowerCase().split(";")[0] ?? "";
+  const productImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+  const productImageMaxBytes = 4 * 1024 * 1024;
+  if (
+    (imageValue !== null && !(imageValue instanceof File)) ||
+    (productImage && (!productImageTypes.has(productImageMime) || productImage.size > productImageMaxBytes))
+  ) {
+    redirect("/seller?product=invalid#seller-products");
+  }
+
   if (title.length < 2 || !["new", "used", "refurbished"].includes(condition) ||
       !/^[0-9a-f-]{36}$/i.test(categoryId) ||
       (partNumber.length > 0 && !["oem", "manufacturer", "aftermarket", "cross_reference"].includes(numberType)) ||
@@ -116,6 +128,29 @@ export async function createSellerProduct(formData: FormData) {
   }).select("id").single();
 
   if (error || !createdProduct) redirect("/seller?product=error#seller-products");
+
+  let productImageUploadFailed = false;
+  if (productImage) {
+    const extension = productImageMime === "image/jpeg" ? "jpg" : productImageMime === "image/png" ? "png" : "webp";
+    const storagePath = `${user.id}/${createdProduct.id}/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage
+      .from("product-images")
+      .upload(storagePath, productImage, { contentType: productImageMime, cacheControl: "3600", upsert: false });
+
+    if (uploadError) {
+      productImageUploadFailed = true;
+    } else {
+      const { data: publicImage } = supabase.storage.from("product-images").getPublicUrl(storagePath);
+      const { error: imageUpdateError } = await supabase.from("products")
+        .update({ image_url: publicImage.publicUrl })
+        .eq("id", createdProduct.id)
+        .eq("created_by", user.id);
+      if (imageUpdateError) {
+        await supabase.storage.from("product-images").remove([storagePath]);
+        productImageUploadFailed = true;
+      }
+    }
+  }
 
   // Save currency-specific prices and stock while the product remains pending review.
   if (prices.length) {
@@ -164,7 +199,9 @@ export async function createSellerProduct(formData: FormData) {
   }
   revalidatePath("/seller");
   revalidatePath("/");
-  redirect("/seller?product=submitted#seller-products");
+  redirect(productImageUploadFailed
+    ? "/seller?product=submitted-image-error#seller-products"
+    : "/seller?product=submitted#seller-products");
 }
 
 export async function archiveSellerProduct(formData: FormData) {
