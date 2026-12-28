@@ -37,7 +37,7 @@ export default async function AdminPage({ searchParams }: Props) {
       .select("id,display_name,city,contact_phone,status,created_at")
       .eq("status", "pending_review").order("created_at", { ascending: true }).limit(100),
     supabase.from("products")
-      .select("id,title_ar,sku,seller_id,created_at")
+      .select("id,title_ar,sku,image_url,seller_id,created_at")
       .eq("status", "pending_review").order("created_at", { ascending: true }).limit(100),
     supabase.from("sourcing_requests")
       .select("id,part_name,part_number,description,scope,vehicle_make,vehicle_model,vehicle_year,vehicle_engine,phone_manufacturer,phone_model,city,status,created_at,category_id")
@@ -235,7 +235,7 @@ export default async function AdminPage({ searchParams }: Props) {
               {productsResult.data.map((product) => {
                 const seller = product.seller_id ? sellerById.get(product.seller_id) : null;
                 return <article className="seller-product-row admin-review-row" key={product.id}>
-                  <div><strong>{product.title_ar}</strong><small>{product.sku || "بدون رقم قطعة"} · {seller?.display_name || "بائع غير معروف"}</small><small>{seller?.status === "approved" ? "البائع معتمد" : "البائع غير معتمد"}</small></div>
+                  <div className="admin-product-review-details">{product.image_url && <a href={product.image_url} target="_blank" rel="noreferrer"><img className="admin-product-review-image" src={product.image_url} alt={`صورة ${product.title_ar}`} loading="lazy" /></a>}<strong>{product.title_ar}</strong><small>{product.sku || "بدون رقم قطعة"} · {seller?.display_name || "بائع غير معروف"}</small><small>{seller?.status === "approved" ? "البائع معتمد" : "البائع غير معتمد"}</small></div>
                   <div className="seller-product-actions">
                     <form action={reviewProduct}><input type="hidden" name="product_id" value={product.id}/><input type="hidden" name="status" value="active"/><button className="seller-primary-link" type="submit" disabled={seller?.status !== "approved"}>نشر</button></form>
                     <form action={reviewProduct}><input type="hidden" name="product_id" value={product.id}/><input type="hidden" name="status" value="rejected"/><button className="seller-archive" type="submit">رفض</button></form>
