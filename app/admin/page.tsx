@@ -67,6 +67,19 @@ export default async function AdminPage({ searchParams }: Props) {
     : { data: [] };
   const contactByRequest = new Map((requestContacts ?? []).map((contact) => [contact.request_id, contact]));
 
+  const { data: rawRequestAttachments } = requestIds.length
+    ? await supabase.from("sourcing_request_attachments")
+        .select("id,request_id,kind,storage_path,mime_type,created_at")
+        .in("request_id", requestIds).order("created_at", { ascending: true })
+    : { data: [] };
+  const adminRequestAttachments = await Promise.all((rawRequestAttachments ?? []).map(async (attachment) => {
+    const { data } = await supabase.storage.from("sourcing-attachments").createSignedUrl(attachment.storage_path, 3600);
+    return { ...attachment, signedUrl: data?.signedUrl ?? null };
+  }));
+  const attachmentsByRequest = new Map<string, typeof adminRequestAttachments>(
+    requestIds.map((id) => [id, adminRequestAttachments.filter((attachment) => attachment.request_id === id)])
+  );
+
   const quoteSellerIds = [...new Set((quotesResult.data ?? []).map((quote) => quote.seller_id))];
   const quoteRequestIds = [...new Set((quotesResult.data ?? []).map((quote) => quote.request_id))];
   const quoteProductIds = [...new Set((quotesResult.data ?? []).map((quote) => quote.product_id).filter(Boolean))] as string[];
@@ -125,6 +138,18 @@ export default async function AdminPage({ searchParams }: Props) {
                     {request.description && <small>{request.description}</small>}
                     <small>الحالة: {requestStatus[request.status] || request.status} · {new Date(request.created_at).toLocaleDateString("ar")}</small>
                     {contact && <small className="admin-private-contact">التواصل: {contact.contact_name || "عميل"} · <a href={`tel:${contact.phone_e164}`} dir="ltr">{contact.phone_e164}</a>{contact.email ? ` · ${contact.email}` : ""}</small>}
+                    {(attachmentsByRequest.get(request.id) ?? []).map((attachment) => attachment.signedUrl && (
+                      <div className="request-attachment-preview admin-request-attachment" key={attachment.id}>
+                        {attachment.kind === "image" ? (
+                          <a href={attachment.signedUrl} target="_blank" rel="noreferrer">
+                            <img src={attachment.signedUrl} alt="صورة القطعة المرفقة" loading="lazy" />
+                            <span>فتح صورة القطعة</span>
+                          </a>
+                        ) : (
+                          <audio controls preload="none" src={attachment.signedUrl} aria-label="التسجيل الصوتي المرفق للطلب" />
+                        )}
+                      </div>
+                    ))}
                   </div>
                   <div className="seller-product-actions admin-request-actions">
                     {request.status === "submitted" && <form action={updateSourcingRequest}><input type="hidden" name="request_id" value={request.id}/><input type="hidden" name="status" value="reviewing"/><button className="seller-primary-link" type="submit">بدء المراجعة</button></form>}

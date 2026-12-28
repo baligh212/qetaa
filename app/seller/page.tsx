@@ -237,7 +237,7 @@ async function SellerSourcingRequestList({ requests, attachmentsByRequest }: {
                 {(attachmentsByRequest.get(request.id) ?? []).map((attachment) => attachment.signedUrl && (
                   <div className="request-attachment-preview" key={attachment.id}>
                     {attachment.kind === "image" ? (
-                      <a href={attachment.signedUrl} target="_blank" rel="noreferrer">📷 فتح صورة القطعة</a>
+                      <a href={attachment.signedUrl} target="_blank" rel="noreferrer"><img src={attachment.signedUrl} alt="صورة القطعة المطلوبة" loading="lazy" /><span>فتح صورة القطعة</span></a>
                     ) : (
                       <audio controls preload="none" src={attachment.signedUrl} aria-label="تسجيل العميل الصوتي" />
                     )}

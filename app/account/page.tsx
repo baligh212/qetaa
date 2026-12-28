@@ -118,7 +118,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
                     {(attachmentsByRequest.get(item.id) ?? []).map((attachment) => attachment.signedUrl && (
                       <div className="request-attachment-preview" key={attachment.id}>
                         {attachment.kind === "image" ? (
-                          <a href={attachment.signedUrl} target="_blank" rel="noreferrer">📷 عرض صورة القطعة المرفقة</a>
+                          <a href={attachment.signedUrl} target="_blank" rel="noreferrer"><img src={attachment.signedUrl} alt="صورة القطعة المرفقة" loading="lazy" /><span>عرض صورة القطعة</span></a>
                         ) : (
                           <audio controls preload="none" src={attachment.signedUrl} aria-label="التسجيل الصوتي المرفق" />
                         )}
