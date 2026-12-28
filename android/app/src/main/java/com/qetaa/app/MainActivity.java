@@ -6,6 +6,7 @@ import android.Manifest;
 import android.content.pm.PackageManager;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Bitmap;
@@ -16,6 +17,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.OpenableColumns;
+import android.provider.MediaStore;
 import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
@@ -33,6 +35,10 @@ import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import androidx.core.content.FileProvider;
+
+import java.io.File;
+
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://qetaa-web-production.up.railway.app/";
     private static final String ALLOWED_HOST = "qetaa-web-production.up.railway.app";
@@ -43,6 +49,9 @@ public class MainActivity extends Activity {
     private ProgressBar progressBar;
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingMediaPermission;
+    private Uri pendingCameraPhotoUri;
+    private File pendingCameraPhotoFile;
+    private boolean cameraCaptureInProgress;
 
     @SuppressLint({"SetJavaScriptEnabled", "InsecureIntent"})
     @Override
@@ -118,7 +127,14 @@ public class MainActivity extends Activity {
                 if (filePathCallback != null) {
                     filePathCallback.onReceiveValue(null);
                 }
+                clearPendingCameraPhoto(true);
                 filePathCallback = callback;
+
+                if (params.isCaptureEnabled() && resolveMimeType(params).startsWith("image/")
+                        && launchCameraCapture()) {
+                    return true;
+                }
+
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType(resolveMimeType(params));
@@ -185,6 +201,47 @@ public class MainActivity extends Activity {
         webView.loadUrl(HOME_URL);
     }
 
+    private boolean launchCameraCapture() {
+        Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        if (cameraIntent.resolveActivity(getPackageManager()) == null) {
+            return false;
+        }
+
+        try {
+            File cameraDirectory = new File(getCacheDir(), "camera");
+            if (!cameraDirectory.exists() && !cameraDirectory.mkdirs()) {
+                return false;
+            }
+
+            File photoFile = File.createTempFile("qetaa_capture_", ".jpg", cameraDirectory);
+            Uri photoUri = FileProvider.getUriForFile(
+                    this, getPackageName() + ".fileprovider", photoFile);
+
+            cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri);
+            cameraIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            cameraIntent.setClipData(ClipData.newUri(getContentResolver(), "QETAA part photo", photoUri));
+
+            pendingCameraPhotoFile = photoFile;
+            pendingCameraPhotoUri = photoUri;
+            cameraCaptureInProgress = true;
+            startActivityForResult(cameraIntent, FILE_CHOOSER_REQUEST);
+            return true;
+        } catch (Exception exception) {
+            clearPendingCameraPhoto(true);
+            return false;
+        }
+    }
+
+    private void clearPendingCameraPhoto(boolean deleteFile) {
+        if (deleteFile && pendingCameraPhotoFile != null && pendingCameraPhotoFile.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            pendingCameraPhotoFile.delete();
+        }
+        pendingCameraPhotoFile = null;
+        pendingCameraPhotoUri = null;
+        cameraCaptureInProgress = false;
+    }
+
     private String resolveMimeType(WebChromeClient.FileChooserParams params) {
         String[] types = params.getAcceptTypes();
         if (types != null) {
@@ -244,7 +301,15 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_CHOOSER_REQUEST && filePathCallback != null) {
             Uri[] results = null;
-            if (resultCode == RESULT_OK && data != null) {
+            if (cameraCaptureInProgress) {
+                if (resultCode == RESULT_OK && pendingCameraPhotoFile != null
+                        && pendingCameraPhotoFile.exists() && pendingCameraPhotoFile.length() > 0) {
+                    results = new Uri[]{pendingCameraPhotoUri};
+                    clearPendingCameraPhoto(false);
+                } else {
+                    clearPendingCameraPhoto(true);
+                }
+            } else if (resultCode == RESULT_OK && data != null) {
                 if (data.getClipData() != null) {
                     int count = data.getClipData().getItemCount();
                     results = new Uri[count];
@@ -301,6 +366,7 @@ public class MainActivity extends Activity {
             filePathCallback.onReceiveValue(null);
             filePathCallback = null;
         }
+        clearPendingCameraPhoto(true);
         if (webView != null) {
             webView.stopLoading();
             webView.destroy();
